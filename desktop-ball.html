@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数理无限画布悬浮球</title>
+<link rel="stylesheet" href="styles/kit.css">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; font-family: var(--font); user-select: none; }
+  #ball { position: absolute; right: 10px; top: 10px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2d4f78, #0d1b2e 70%); box-shadow: 0 4px 14px rgba(13,27,46,.5), inset 0 0 0 3px rgba(47,211,185,.6); display: grid; place-items: center; cursor: grab; touch-action: none; }
+  #ball svg { width: 44px; height: 44px; pointer-events: none; }
+  #ball.ink { box-shadow: 0 4px 14px rgba(13,27,46,.5), inset 0 0 0 3px #f2a541; }
+  #panel { position: absolute; top: 10px; right: 84px; display: none; background: rgba(255,255,255,.97); border-radius: 18px; padding: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); width: 300px; }
+  body.open #panel { display: block; }
+  body.left #ball { right: auto; left: 10px; }
+  body.left #panel { right: auto; left: 84px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .b { flex: 1; min-width: 64px; height: 58px; border: 1px solid #e3e7ee; background: #fff; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 12px var(--font); color: #1b2433; cursor: pointer; }
+  .b svg { width: 22px; height: 22px; }
+  .b.on { background: #1b2433; color: #fff; border-color: #1b2433; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .sw.on { outline: 3px solid #0f9d8a; outline-offset: 2px; }
+  .back { width: 100%; height: 46px; border: 0; border-radius: 12px; background: #0f9d8a; color: #fff; font: 600 15px var(--font); cursor: pointer; }
+  .tip { font-size: 12px; color: #5b6576; margin: 2px 2px 8px; }
+</style>
+</head>
+<body>
+<div id="ball"></div>
+<div id="panel">
+  <div class="tip">在任意软件（PPT、视频、exe）上方批注</div>
+  <div class="row" id="tools"></div>
+  <div class="row" id="colors"></div>
+  <button class="back" id="back">返回数理无限画布</button>
+</div>
+<script src="core/icons.js"></script>
+<script>const G=window.gewu,ball=document.getElementById("ball");ball.innerHTML=GW.LOGO;let inkOn=!1,tool="pen",color="#e4572e",open=!1;const W_CLOSED={w:84,h:84},W_OPEN={w:400,h:330},tools=[["pen","画笔","pen"],["hl","荧光笔","highlighter"],["eraser","橡皮","eraser"],["mouse","鼠标","hand"],["undo","撤销","undo"],["clear","清屏","trash"],["snap","截图到板","camera"],["snap-area","区域截图","select"]],tEl=document.getElementById("tools");tools.forEach(([e,n,o])=>{const t=document.createElement("button");t.className="b",t.dataset.id=e,t.innerHTML=GW.icon(o)+n,t.onclick=()=>act(e),tEl.append(t)});const cEl=document.getElementById("colors");function send(e){G.ball("ink-cmd",e)}async function act(e){e==="pen"||e==="hl"||e==="eraser"?(tool=e,inkOn?send({tool,color}):(await G.ball("ink"),inkOn=!0,setTimeout(()=>send({tool,color}),300))):e==="mouse"?(inkOn=!1,G.ball("ink-off")):e==="undo"?send({undo:!0}):e==="clear"?send({clear:!0}):e==="snap"?(setOpen(!1),setTimeout(async()=>{await G.ball("snap")},200)):e==="snap-area"&&(setOpen(!1),setTimeout(async()=>{inkOn?send({snap:!0}):(await G.ball("ink",{snap:!0}),inkOn=!0,sync())},200)),sync()}function sync(){tEl.querySelectorAll(".b").forEach(e=>e.classList.toggle("on",inkOn&&e.dataset.id===tool||!inkOn&&e.dataset.id==="mouse")),cEl.querySelectorAll(".sw").forEach(e=>e.classList.toggle("on",e.dataset.c===color)),ball.classList.toggle("ink",inkOn)}async function setOpen(e){open=e;const[n]=await G.ball("pos");document.body.classList.toggle("left",n<screen.availWidth/2),document.body.classList.toggle("open",e),await G.ball("size",e?W_OPEN:W_CLOSED)}["#e4572e","#3366ff","#0f9d8a","#f2a541","#1b2433","#ffffff","#e2559a"].forEach(e=>{const n=document.createElement("button");n.className="sw",n.style.background=e,n.dataset.c=e,n.onclick=()=>{color=e,send({color}),inkOn&&tool!=="eraser"||act("pen"),sync()},cEl.append(n)}),document.getElementById("back").onclick=()=>G.ball("back"),G.on("ink-closed",()=>{inkOn=!1,sync()}),G.on("open-panel",()=>{open||setOpen(!0)}),ball.addEventListener("pointerdown",async e=>{ball.setPointerCapture(e.pointerId);const[n,o]=await G.ball("pos"),t=e.screenX,l=e.screenY;let a=!1;const mv=e=>{Math.hypot(e.screenX-t,e.screenY-l)>5&&(a=!0),a&&G.ball("move",{x:n+e.screenX-t,y:o+e.screenY-l})},up=()=>{ball.removeEventListener("pointermove",mv),ball.removeEventListener("pointerup",up),a||setOpen(!open)};ball.addEventListener("pointermove",mv),ball.addEventListener("pointerup",up)}),sync();</script>
+</body>
+</html>

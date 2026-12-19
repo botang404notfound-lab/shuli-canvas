@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>原生仿真图元</title>
+<link rel="stylesheet" href="../../styles/kit.css">
+<style>
+  html, body, #scene { width: 100%; height: 100%; margin: 0; }
+  #scene .gw-sim-panel, #scene .gw-sim-toggle { display: none; }
+  #artwork { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<canvas id="artwork" aria-hidden="true"></canvas>
+<script src="../../core/kit.js"></script>
+<script src="../../sims/math-surface3d.js"></script>
+<script src="../../sims/math-solid.js"></script>
+<script src="../../sims/math-cavalieri.js"></script>
+<script src="../../sims/phy-flux.js"></script>
+<script src="../../sims/phy-field-superposition.js"></script>
+<script src="../../core/phys-textbook-diagram-data.js" defer></script>
+<script src="../../core/phys-spatial-diagram-data.js" defer></script>
+<script src="../../core/math-native-diagram-data.js" defer></script>
+<script src="../textbook-diagram-render.js"></script>
+<script src="native-scene.js"></script>
+</body>
+</html>

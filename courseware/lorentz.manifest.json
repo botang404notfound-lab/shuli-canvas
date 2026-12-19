@@ -1,0 +1,155 @@
+{
+  "lessonId": "lorentz-force-angle",
+  "lessonVersion": "1.0.0",
+  "title": "洛伦兹力 · 三维实验台",
+  "adapterVersion": 1,
+  "protocol": {
+    "min": 1,
+    "max": 1
+  },
+  "stateSchema": "lorentz.schema.json",
+  "type": "external-html",
+  "nativeByDefault": true,
+  "capabilities": {
+    "parameters": true,
+    "reset": true,
+    "playback": false,
+    "nativePanel": true,
+    "background": true,
+    "fullscreen": true
+  },
+  "files": {
+    "original": {
+      "path": "docs/courseware/b_em_lorentzCompare.html",
+      "sha256": "517cd8e74d35133c63469c32b5334c5a87c9b3a3b20f20dedb6c13544208b734"
+    },
+    "entry": {
+      "path": "lorentz/runtime.html",
+      "sha256": "eed18dc69d98dcdad55b72b6c456653be61a0d8270cf7fd75b59047056dcc042"
+    },
+    "native": {
+      "path": "lorentz/native.html",
+      "sha256": "47bb86d4105c519a7b90467a6e30af6d2351af7d3691126264a6664aa06c0505"
+    }
+  },
+  "binding": {
+    "figureUid": "pb:b_em_lorentzCompare",
+    "viewModes": {
+      "field": "b_em_lorentzCompare_projection",
+      "values": [
+        "3d",
+        "front",
+        "side",
+        "top"
+      ]
+    },
+    "backgroundField": "b_em_lorentzCompare_background",
+    "params": {
+      "theta": {
+        "field": "b_em_lorentzCompare_theta"
+      },
+      "speed": {
+        "field": "b_em_lorentzCompare_speed"
+      },
+      "field": {
+        "field": "b_em_lorentzCompare_field"
+      },
+      "charge": {
+        "field": "b_em_lorentzCompare_charge",
+        "values": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "split": {
+        "field": "b_em_lorentzCompare_split",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      },
+      "planes": {
+        "field": "b_em_lorentzCompare_planes",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      }
+    }
+  },
+  "readouts": {
+    "title": "F = |q| v B sin θ",
+    "keys": [
+      "force",
+      "explanation"
+    ],
+    "formats": {
+      "force": "measurement",
+      "explanation": "vectors"
+    }
+  },
+  "ui": {
+    "viewLabels": [
+      "空间斜视",
+      "正视",
+      "侧视",
+      "俯视"
+    ],
+    "theta": {
+      "step": 1,
+      "unit": "°",
+      "presets": [
+        {
+          "value": 0,
+          "label": "平行"
+        },
+        {
+          "value": 90,
+          "label": "垂直"
+        },
+        {
+          "value": 45,
+          "label": "斜交"
+        },
+        {
+          "value": 180,
+          "label": "反平行"
+        }
+      ]
+    },
+    "speed": {
+      "step": 0.1,
+      "unit": "m/s"
+    },
+    "field": {
+      "step": 0.1,
+      "unit": "T"
+    },
+    "charge": {
+      "labels": [
+        "正电荷",
+        "负电荷"
+      ]
+    },
+    "split": {},
+    "planes": {}
+  }
+}

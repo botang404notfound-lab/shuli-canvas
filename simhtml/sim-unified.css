@@ -1,0 +1,313 @@
+/* 物理仿真 · 统一参数栏与控件视觉规范（以「匀变速直线运动」为基准）
+ * 统一骨架：顶栏 #bar（标题 + 右端唯一收起按钮 #panel-toggle） + 左演示画布 + 右固定 290px 分组参数栏
+ * 支持自动浅色/深色主题切换（html.gw-sim-light / html[data-theme="light"]）。
+ */
+:root {
+  --u-bg: #000000;
+  --u-stage: #000000;
+  --u-panel: #000000;
+  --u-card: #080808;
+  --u-ctrl: #111111;
+  --u-border: #3f5575;
+  --u-border-hi: #4a5f80;
+  --u-accent: #2ee6c5;
+  --u-primary: #0f9d8a;
+  --u-text: #ffffff;
+  --u-muted: #cfe0f5;
+  --u-group-t: #8ff3e2;
+  --gw-stage-brand-color: #9badc3;
+  --u-panel-w: 290px;
+  --u-kai: "KaiTi", "STKaiti", "KaiTi_GB2312", "楷体", "FangSong", serif;
+  --u-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --u-font: "KaTeX_Main", "KaiTi", "STKaiti", "KaiTi_GB2312", "楷体", var(--u-sans);
+  --u-math: "Cambria Math", "Times New Roman", serif;
+}
+
+html.gw-sim-light,
+html[data-theme="light"] {
+  --u-bg: #ffffff;
+  --u-stage: #ffffff;
+  --u-panel: #f5f7fa;
+  --u-card: #ffffff;
+  --u-ctrl: #ffffff;
+  --u-border: #cbd5e1;
+  --u-border-hi: #94a3b8;
+  --u-accent: #0f766e;
+  --u-primary: #0f9d8a;
+  --u-text: #1b2433;
+  --u-muted: #475569;
+  --u-group-t: #0f766e;
+  --gw-stage-brand-color: #52677f;
+}
+
+/* ---------- 统一顶栏（唯一外露控制仅右侧 #panel-toggle） ---------- */
+#bar,
+.u-bar {
+  flex: none;
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 12px 5px 14px !important;
+  background: var(--u-bg) !important;
+  border-bottom: 1px solid var(--u-border) !important;
+  color: var(--u-text) !important;
+  box-sizing: border-box;
+  font-family: var(--u-font);
+  z-index: 20;
+}
+
+#bar b,
+.u-bar b {
+  font-size: 16px !important;
+  font-weight: 600;
+  color: var(--u-text) !important;
+  letter-spacing: 0.4px;
+  font-family: var(--u-kai);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#bar span,
+.u-bar span {
+  font-size: 13px !important;
+  color: var(--u-muted) !important;
+  font-family: var(--u-kai);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(#bar, .u-bar)::after {
+  content: '数理无限画布' / '';
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--u-muted);
+  font: 500 11px / 1.2 var(--u-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sim-legacy-brand {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 12px 2px;
+  color: var(--sim-brand-ink, var(--u-muted));
+  font: 500 11px / 1.2 var(--u-sans);
+  text-align: end;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+:where(.gw-stage-brand-anchor) {
+  position: relative;
+}
+
+.gw-stage-brand {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 6;
+  color: var(--gw-stage-brand-color);
+  font: 600 12px / 1.2 var(--u-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+#bar #panel-toggle,
+.u-bar #panel-toggle,
+.u-bar [data-tb-toggle] {
+  position: static !important;
+  margin-left: 0 !important;
+  order: 1;
+  flex: none;
+  min-width: 82px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--u-border-hi) !important;
+  background: var(--u-ctrl) !important;
+  color: var(--u-text) !important;
+  font: 600 13px var(--u-sans) !important;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+#bar #panel-toggle:hover,
+.u-bar #panel-toggle:hover,
+.u-bar [data-tb-toggle]:hover {
+  border-color: var(--u-accent) !important;
+}
+
+body.panel-hidden #bar #panel-toggle,
+body.panel-hidden .u-bar #panel-toggle,
+html.tb-sim [data-tb-collapsed] ~ .u-bar [data-tb-toggle],
+.u-bar [data-tb-toggle][aria-expanded="false"] {
+  border-color: var(--u-accent) !important;
+  background: var(--u-primary) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- 统一分组卡片 ---------- */
+.u-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  background: var(--u-card) !important;
+  border: 1.5px solid var(--u-border) !important;
+  border-radius: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.u-group-t {
+  font-weight: 600;
+  font-size: 13.5px !important;
+  color: var(--u-group-t) !important;
+  letter-spacing: 0.5px;
+  font-family: var(--u-kai);
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* ---------- 统一滑块 ---------- */
+.u-panel input[type="range"],
+[data-u-panel] input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+
+.u-panel input[type="range"]::-webkit-slider-runnable-track,
+[data-u-panel] input[type="range"]::-webkit-slider-runnable-track {
+  height: 7px !important;
+  border-radius: 4px !important;
+  background: var(--u-border) !important;
+  border: 0 !important;
+}
+
+.u-panel input[type="range"]::-webkit-slider-thumb,
+[data-u-panel] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px !important;
+  height: 24px !important;
+  margin-top: -8.5px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 3px solid var(--u-accent) !important;
+  box-shadow: 0 0 0 1px var(--u-accent), 0 0 8px rgba(46, 230, 197, 0.45) !important;
+  cursor: pointer;
+}
+
+html.gw-sim-light .u-panel input[type="range"]::-webkit-slider-thumb,
+html.gw-sim-light [data-u-panel] input[type="range"]::-webkit-slider-thumb,
+html[data-theme="light"] .u-panel input[type="range"]::-webkit-slider-thumb,
+html[data-theme="light"] [data-u-panel] input[type="range"]::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--u-accent), 0 2px 6px rgba(15, 157, 138, 0.25) !important;
+}
+
+/* ---------- 统一按钮、分段与表单控件 ---------- */
+.u-panel button,
+[data-u-panel] button {
+  background: var(--u-ctrl) !important;
+  border: 1.5px solid var(--u-border-hi) !important;
+  color: var(--u-text) !important;
+  border-radius: 9px !important;
+  font-family: var(--u-font);
+  font-size: 13.5px;
+  cursor: pointer;
+  min-height: 34px;
+  padding: 6px 10px;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.u-panel button:hover,
+[data-u-panel] button:hover {
+  border-color: var(--u-accent) !important;
+}
+
+.u-panel button.primary,
+.u-panel button.on,
+.u-panel button.active,
+.u-panel button[aria-pressed="true"],
+[data-u-panel] button.primary,
+[data-u-panel] button.on,
+[data-u-panel] button.active,
+[data-u-panel] button[aria-pressed="true"] {
+  background: var(--u-primary) !important;
+  border-color: var(--u-accent) !important;
+  color: #ffffff !important;
+}
+
+.u-panel select,
+.u-panel input[type="text"],
+.u-panel input[type="number"],
+.u-panel textarea,
+[data-u-panel] select,
+[data-u-panel] input[type="text"],
+[data-u-panel] input[type="number"],
+[data-u-panel] textarea {
+  background: var(--u-ctrl) !important;
+  color: var(--u-text) !important;
+  border: 1.5px solid var(--u-border-hi) !important;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-family: var(--u-font);
+  box-sizing: border-box;
+}
+
+.u-panel input[type="checkbox"],
+.u-panel input[type="radio"],
+[data-u-panel] input[type="checkbox"],
+[data-u-panel] input[type="radio"] {
+  accent-color: var(--u-primary);
+  cursor: pointer;
+}
+
+/* ---------- 滚动条统一 ---------- */
+.u-panel::-webkit-scrollbar,
+[data-u-panel]::-webkit-scrollbar {
+  width: 6px;
+}
+.u-panel::-webkit-scrollbar-thumb,
+[data-u-panel]::-webkit-scrollbar-thumb {
+  background: var(--u-border);
+  border-radius: 3px;
+}
+
+/* ---------- 2.7.3 五区位卡片语义与等宽数值对齐 ---------- */
+.u-panel [data-u-slot="control"] .u-btn-row button:first-child,
+.u-panel [data-u-slot="control"] .u-btn-grid button:first-child {
+  border-color: var(--u-accent) !important;
+}
+.u-panel output,
+.u-panel .readout strong,
+.u-panel .u-val,
+[data-u-panel] output,
+[data-u-panel] .gw-sl-val,
+[data-u-panel] .gw-readout b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 窄屏自适应 ---------- */
+@media (max-width: 720px) {
+  :root { --u-panel-w: 256px; }
+}
+@media (max-width: 460px) {
+  #bar span, .u-bar span { display: none; }
+}

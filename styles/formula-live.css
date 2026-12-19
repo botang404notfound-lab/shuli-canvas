@@ -1,0 +1,41 @@
+.fd-panel, .fd-present { display: grid; gap: 10px; min-width: 0; font-size: 14px; }
+.fd-panel { padding: 12px; background: var(--menu-bg2,var(--panel-2)); border-radius: 12px; }
+.fd-panel small, .fd-present small { color: var(--ink-2); line-height: 1.6; }
+.fd-panel .fd-row, .fd-present .fd-row { gap: 8px; align-items: center; }
+.fd-label { display: grid; flex: 1 1 88px; min-width: 0; gap: 5px; font-size: 12px; color: var(--ink-2); }
+.fd-label:has(.fd-expression) { flex: 3 1 220px; }
+.fd-label:has(select) { flex: 2 1 142px; }
+.fd-panel input:not([type=checkbox]), .fd-present input[type=number], .fd-panel select, .fd-present select {
+  min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; min-height: 34px;
+  color: var(--ink); background: var(--menu-tile,var(--panel)); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px;
+}
+.fd-panel input:disabled, .fd-present input:disabled { opacity: .8; }
+.fd-panel .fd-expression, .fd-lines input:first-child { font-family: Consolas,monospace; }
+.fd-vars, .fd-lines { display: grid; gap: 6px; }
+.fd-var { display: grid; align-items: center; grid-template-columns: 40px 1fr 1fr 1fr 2fr auto; gap: 8px; overflow-wrap: anywhere; }
+.fd-present .fd-origin { flex: 1 0 100%; overflow-wrap: anywhere; }
+.fd-mode { white-space: nowrap; font-size: 13px; cursor: pointer; }
+.fd-mode input { accent-color: var(--accent); vertical-align: middle; }
+.fd-mode[hidden], .fd-present input[hidden] { display: none; }
+.fd-var b { color: var(--accent); font-size: 16px; }
+.fd-preview { background: var(--menu-tile,var(--panel)); border-radius: 9px; padding: 12px; overflow: auto; font-size: 18px; text-align: center; }
+.fd-preview:empty, .fd-status:empty, .fd-note:empty { display: none; }
+.fd-status { overflow-wrap: anywhere; font-size: 13px; color: var(--ink-2); }
+.fd-lines .fd-row { padding: 5px; border-radius: 9px; border-left: 3px solid transparent; }
+.fd-lines .fd-current { border-color: var(--accent); background: #0f9d8a13; }
+.fd-lines input:first-child { flex: 3 1 180px; }
+.fd-lines input:nth-child(2) { flex: 2 1 125px; }
+.fe .fe-btn.fd-primary { background: #087e70; border-color: #087e70; color: white; }
+.formula.fl-stale, .formula.fd-stale { outline: 2px dashed #e49233; outline-offset: 2px; }
+.fd-present { position: fixed; z-index: 191; padding: 12px; border-radius: 13px; box-shadow: 0 6px 24px #0003; border: 1px solid var(--line); color: var(--ink); background: var(--dlg-bg,var(--panel)); width: min(520px,calc(100vw - 16px)); max-height: min(62vh,580px); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; }
+.fd-present .fd-row>span:first-child { width: 110px; overflow-wrap: anywhere; }
+.fd-present input[type=number] { width: 100px; }
+.fd-present input[type=range] { flex: 1 1 100px; accent-color: var(--accent); }
+.fd-present .fd-row:last-child { justify-content: end; border-top: 1px solid var(--line); padding-top: 8px; }
+.fd-present .fd-note { font-size: 16px; border-left: 3px solid var(--accent); padding-left: 9px; }
+.fd-present .fd-status { color: var(--accent-2); }
+@media(max-width:650px) {
+  .fd-var { grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr); }
+  .fd-var select { grid-column: span 2; }
+  .fd-lines .fd-row input:first-child { flex-basis: 100%; }
+}

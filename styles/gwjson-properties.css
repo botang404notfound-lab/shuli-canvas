@@ -1,0 +1,273 @@
+.gjp-root {
+  --gjp-accent: var(--accent);
+  --gjp-text: var(--text);
+  --gjp-muted: var(--muted);
+  --gjp-border: var(--edge);
+  --gjp-wash: var(--soft);
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  color: var(--gjp-text);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.gjp-root *,
+.gjp-root *::before,
+.gjp-root *::after {
+  box-sizing: border-box;
+}
+
+.gjp-root .gjp-tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--gjp-border);
+}
+
+.gjp-root .gjp-tabs button {
+  border-color: transparent;
+  color: var(--gjp-muted);
+}
+
+.gjp-root .gjp-tabs button[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: var(--gjp-wash);
+  font-weight: 650;
+}
+
+.gjp-root .gjp-content {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.gjp-root .gjp-group {
+  display: grid;
+  gap: 9px;
+  padding: 14px 13px;
+  border-block-end: 1px solid var(--gjp-border);
+}
+
+.gjp-root h3 {
+  margin: 0 0 1px;
+  color: var(--gjp-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gjp-root .gjp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gjp-root .gjp-field {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.gjp-root label {
+  color: var(--gjp-muted);
+}
+
+.gjp-root input,
+.gjp-root select,
+.gjp-root textarea,
+.gjp-root button {
+  margin: 0;
+  color: var(--gjp-text);
+  font: inherit;
+  accent-color: var(--gjp-accent);
+}
+
+.gjp-root input:not([type="checkbox"]):not([type="range"]),
+.gjp-root select,
+.gjp-root textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.gjp-root select {
+  padding-inline-end: 4px;
+}
+
+.gjp-root textarea {
+  resize: vertical;
+}
+
+.gjp-root input::placeholder {
+  color: var(--gjp-muted);
+}
+
+.gjp-root button {
+  min-block-size: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--gjp-border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.gjp-root button:hover:not(:disabled) {
+  color: var(--accent-text);
+  background: var(--gjp-wash);
+}
+
+.gjp-root button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.gjp-root .gjp-primary {
+  border-color: var(--gjp-accent);
+  color: var(--on-accent);
+  background: var(--gjp-accent);
+  font-weight: 600;
+}
+
+.gjp-root .gjp-primary:hover:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--accent-hover);
+}
+
+.gjp-root .gjp-danger,
+.gjp-root .gjp-danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.gjp-root .gjp-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.gjp-root :focus-visible {
+  outline: 2px solid var(--gjp-accent);
+  outline-offset: 1px;
+}
+
+.gjp-root [aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  background: var(--danger-bg) !important;
+}
+
+.gjp-root .gjp-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 26px;
+  color: var(--gjp-text);
+  cursor: pointer;
+}
+
+.gjp-root .gjp-paint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 4px;
+}
+
+.gjp-root input[type="color"] {
+  padding: 3px !important;
+  cursor: pointer;
+}
+
+.gjp-root .gjp-points {
+  display: grid;
+  gap: 7px;
+  max-block-size: 290px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.gjp-root .gjp-point {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 29px;
+  align-items: end;
+  gap: 5px;
+}
+
+.gjp-root .gjp-remove-point {
+  padding-inline: 0;
+  font-size: 16px;
+}
+
+.gjp-root .gjp-help,
+.gjp-root .gjp-empty {
+  margin: 0;
+  color: var(--gjp-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gjp-root .gjp-note,
+.gjp-root .gjp-empty {
+  padding: 12px 13px;
+}
+
+.gjp-root .gjp-note {
+  border-block-end: 1px solid var(--gjp-border);
+  background: var(--subtle);
+}
+
+.gjp-root .gjp-form,
+.gjp-root .gjp-parameter-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.gjp-root .gjp-parameter {
+  overflow: hidden;
+  border: 1px solid var(--gjp-border);
+  border-radius: 8px;
+}
+
+.gjp-root .gjp-parameter summary {
+  padding: 7px 9px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.gjp-root .gjp-parameter summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.gjp-root .gjp-parameter summary::marker {
+  color: var(--gjp-accent);
+}
+
+.gjp-root .gjp-parameter code {
+  margin-inline-start: 6px;
+  color: var(--gjp-muted);
+  font-size: 11px;
+}
+
+.gjp-root .gjp-parameter-fields {
+  padding: 9px;
+  border-block-start: 1px solid var(--gjp-border);
+  background: var(--inset);
+}
+
+.gjp-root .gjp-parameter output {
+  color: var(--gjp-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .gjp-root button,
+  .gjp-root select,
+  .gjp-root .gjp-check,
+  .gjp-root input:not([type="checkbox"]):not([type="range"]) {
+    min-block-size: 44px;
+  }
+}

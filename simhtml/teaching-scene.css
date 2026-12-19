@@ -1,0 +1,41 @@
+#u3d-stage > #gl[hidden] { display: none !important; }
+#scene-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#scene-labels:active { cursor: grabbing; }
+#scene-labels:focus-visible { outline: 2px solid var(--u-accent); outline-offset: -3px; }
+#panel.panel { box-sizing: border-box; }
+#panel .teaching-field { display: grid; gap: 5px; margin-block: 8px; }
+#panel .teaching-field[hidden] { display: none !important; }
+.teaching-field output { color: var(--u-accent); font-variant-numeric: tabular-nums; }
+.teaching-field select { width: 100%; }
+.teaching-field input[type="range"] { width: 100%; }
+.teaching-readout { color: var(--u-accent); line-height: 1.55; margin: 0; }
+.teaching-note { color: var(--u-muted); line-height: 1.55; margin: 0; }
+#panel button[aria-pressed="true"] { border-color: var(--u-accent) !important; color: var(--u-accent) !important; }
+@media (max-width: 660px) {
+  #u3d-app { flex-direction: column; }
+  #panel.panel { flex: 0 0 auto !important; width: 100% !important; max-width: 100% !important; max-height: 54% !important; }
+}
+@media (pointer: coarse) {
+  #panel .teaching-field :is(select, input[type="range"]), #panel button { min-height: 44px; }
+}
+
+#panel :is(.teaching-field,.teaching-readout,.teaching-note) {
+  font-family: "Times New Roman", "Cambria Math", var(--u-kai);
+  font-size: 16px;
+  line-height: 1.5;
+}
+#panel .mv { font-family: "Times New Roman", "Cambria Math", serif; font-style: italic; }
+#panel .gw-roman { font-style: normal; }
+#panel :is(sub,sup) { font-size: .72em; line-height: 0; }
+
+.gw-script-pair { display: inline-grid; vertical-align: middle; line-height: 1; margin-inline-start: .04em; }
+.gw-script-pair > :is(sub,sup) { grid-column: 1; justify-self: start; font-size: .68em; line-height: 1 !important; }
+.gw-script-pair > sup { grid-row: 1; }
+.gw-script-pair > sub { grid-row: 2; }

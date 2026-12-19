@@ -1,0 +1,145 @@
+/* 独立 2D 仿真页统一模板（斜面滑块 / 斜面体飞出 / 两球碰撞形变 / 加速偏转 / 交变电场）
+ * 对齐「匀变速直线运动」基准：顶栏 #bar + 左画布 + 右固定 290px 分组参数栏。
+ */
+@import url('sim-unified.css');
+
+html, body {
+  height: 100% !important;
+  margin: 0 !important;
+  background: var(--u-bg) !important;
+  color: var(--u-text) !important;
+  overflow: hidden !important;
+}
+
+body {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.app, #app, .wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  display: flex !important;
+}
+
+.stage, #stage, .wrap > canvas {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: var(--u-stage) !important;
+}
+
+#panel, .panel, aside#ui {
+  flex: 0 0 var(--u-panel-w) !important;
+  width: var(--u-panel-w) !important;
+  min-width: 0 !important;
+  background: var(--u-panel) !important;
+  border-left: 2px solid var(--u-border) !important;
+  color: var(--u-text) !important;
+  padding: 10px 12px 16px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  font-family: var(--u-font) !important;
+}
+
+/* 已被搬进顶栏 #bar 的旧标题隐藏 */
+#panel > h1[data-u-moved],
+.panel > h1[data-u-moved],
+aside#ui > h1[data-u-moved],
+.panel > .head[data-u-moved],
+#panel > .sub[data-u-moved],
+aside#ui > .sub[data-u-moved] {
+  display: none !important;
+}
+
+/* 面板内部控件对齐基准皮肤 */
+[data-u-panel] .u-group > .ctrl,
+[data-u-panel] .u-group > .row,
+[data-u-panel] .u-group > .field {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+[data-u-panel] .ctrl .row,
+[data-u-panel] .row > label,
+[data-u-panel] .field > label,
+[data-u-panel] .switch,
+[data-u-panel] .chk,
+[data-u-panel] .rate-lab {
+  color: var(--u-text) !important;
+  font-size: 13.5px !important;
+}
+
+[data-u-panel] .ctrl .row b,
+[data-u-panel] .row > label .val,
+[data-u-panel] .field > label b,
+[data-u-panel] .readout .item b,
+[data-u-panel] .readout b,
+[data-u-panel] .stat b {
+  color: var(--u-accent) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-u-panel] .readout,
+[data-u-panel] .hint,
+[data-u-panel] #note,
+[data-u-panel] .sub {
+  color: var(--u-muted) !important;
+  background: transparent !important;
+  border-color: var(--u-border) !important;
+  margin: 0 !important;
+}
+
+[data-u-panel] .readout .item {
+  background: var(--u-ctrl) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 8px !important;
+  color: var(--u-text) !important;
+}
+
+/* acfield 自定义下拉框适配统一皮肤 */
+[data-u-panel] .dd-head {
+  background: var(--u-ctrl) !important;
+  border: 1.5px solid var(--u-border-hi) !important;
+  color: var(--u-text) !important;
+  border-radius: 9px !important;
+}
+[data-u-panel] .dd-list {
+  background: var(--u-card) !important;
+  border: 1.5px solid var(--u-border-hi) !important;
+}
+[data-u-panel] .dd-item { color: var(--u-text) !important; }
+[data-u-panel] .dd-item:hover,
+[data-u-panel] .dd-item.on {
+  background: var(--u-primary) !important;
+  color: #ffffff !important;
+}
+
+[data-u-panel] button.primary,
+[data-u-panel] #release,
+[data-u-panel] #btnGo,
+[data-u-panel] #btnPlay,
+[data-u-panel] #playBtn,
+[data-u-panel] .btn.primary {
+  background: var(--u-primary) !important;
+  border-color: var(--u-accent) !important;
+  color: #ffffff !important;
+}
+
+/* 仅深色模式对原本偏灰画布提亮，浅色模式保持原色 */
+html:not(.gw-sim-light) canvas {
+  filter: contrast(1.18) brightness(1.14) saturate(1.12);
+}
+
+body.panel-hidden #panel,
+body.panel-hidden .panel,
+body.panel-hidden aside#ui {
+  display: none !important;
+}

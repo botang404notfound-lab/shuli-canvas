@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斜面体 · 交互演示</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#080c14;color:#c9d5e8;overflow:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+
+  /* ===== LaTeX 风格数学字符 ===== */
+  .m{
+    font-family:"Cambria Math","Latin Modern Math","STIX Two Math","Times New Roman",Georgia,serif;
+    font-style:italic;
+    letter-spacing:.01em;
+  }
+  .m sub,.m sup{font-style:normal;font-size:.72em}
+
+  .app{display:flex;height:100vh;height:100dvh}
+  .stage{flex:1;position:relative;min-width:0;min-height:0}
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none}
+
+  .panel{
+    width:312px;flex:none;background:#0f1522;border-left:1px solid #1c2740;
+    padding:20px 18px 32px;overflow-y:auto;
+  }
+  .panel h1{
+    font-size:15px;font-weight:600;color:#e6eefc;letter-spacing:.5px;
+    margin-bottom:20px;display:flex;align-items:center;gap:9px;
+  }
+  .panel h1::before{
+    content:'';width:4px;height:16px;border-radius:2px;
+    background:linear-gradient(#4dabf7,#9775fa);
+  }
+  .ctrl{margin-bottom:17px}
+  .ctrl .row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13px;color:#8ea3c4;margin-bottom:9px;
+  }
+  .ctrl .row b{color:#7ec4ff;font-weight:600;font-variant-numeric:tabular-nums}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:4px;border-radius:2px;
+    background:#1e2a40;outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:15px;height:15px;border-radius:50%;
+    background:#4dabf7;border:2px solid #0f1522;
+    box-shadow:0 0 0 1px #4dabf7,0 0 10px rgba(77,171,247,.55);
+    cursor:grab;transition:transform .12s;
+  }
+  input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+  input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;
+    background:#4dabf7;border:2px solid #0f1522;
+    box-shadow:0 0 0 1px #4dabf7;cursor:grab;
+  }
+
+  .switch{
+    display:flex;align-items:center;gap:10px;font-size:13px;
+    color:#8ea3c4;cursor:pointer;padding:7px 0;user-select:none;
+  }
+  .switch input{display:none}
+  .switch .box{
+    width:36px;height:20px;border-radius:10px;background:#1e2a40;
+    position:relative;transition:.22s;flex:none;
+  }
+  .switch .box::after{
+    content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;
+    border-radius:50%;background:#5b6e8c;transition:.22s;
+  }
+  .switch input:checked + .box{background:#1d4e7d}
+  .switch input:checked + .box::after{left:19px;background:#4dabf7}
+
+  #release{
+    width:100%;margin-top:16px;padding:11px;border-radius:9px;border:1px solid #2a6ea8;
+    background:linear-gradient(180deg,#1d4e7d,#16395c);color:#bfe0ff;
+    font-size:13.5px;font-weight:600;cursor:pointer;letter-spacing:.5px;
+    transition:.18s;font-family:inherit;
+  }
+  #release:hover{background:linear-gradient(180deg,#256090,#1a4570);color:#e2f2ff}
+  #release:active{transform:scale(.985)}
+
+  .hint{
+    font-size:12px;color:#ffb454;text-align:center;height:0;overflow:hidden;
+    opacity:0;transition:.25s;line-height:1.5;
+  }
+  .hint.show{height:22px;opacity:1;margin-top:8px}
+
+  .readout{margin-top:16px;border-top:1px solid #1c2740;padding-top:14px}
+  .readout .item{
+    display:flex;justify-content:space-between;font-size:12.5px;
+    padding:5.5px 0;color:#8195b5;
+  }
+  .readout .item b{color:#cfe0f7;font-weight:600;font-variant-numeric:tabular-nums}
+  .readout .item b.moving{color:#ff9f43}
+  .readout .item b.static{color:#51cf66}
+
+  @media (max-width:760px){
+    .app{flex-direction:column}
+    .stage{height:52%;flex:none}
+    .panel{width:100%;height:48%;border-left:none;border-top:1px solid #1c2740}
+  }
+</style>
+<link rel="stylesheet" href="dark-fix.css">
+</head>
+<body>
+<div class="app">
+  <div class="stage"><canvas id="cv"></canvas></div>
+
+  <aside class="panel">
+    <h1>斜面体参数</h1>
+
+    <div class="ctrl">
+      <div class="row"><span>倾角 <span class="m">θ</span></span><b id="angleVal">30°</b></div>
+      <input type="range" id="angle" min="5" max="70" step="1" value="30">
+    </div>
+    <div class="ctrl">
+      <div class="row"><span>底边长度 <span class="m">b</span></span><b id="baseVal">4.0 m</b></div>
+      <input type="range" id="base" min="2" max="6" step="0.1" value="4">
+    </div>
+    <div class="ctrl">
+      <div class="row"><span>摩擦系数 <span class="m">μ</span></span><b id="muVal">0.30</b></div>
+      <input type="range" id="mu" min="0" max="1" step="0.01" value="0.3">
+    </div>
+    <div class="ctrl">
+      <div class="row"><span>质量 <span class="m">m</span></span><b id="massVal">2.0 kg</b></div>
+      <input type="range" id="mass" min="0.5" max="8" step="0.1" value="2">
+    </div>
+    <div class="ctrl">
+      <div class="row"><span>物块边长 <span class="m">d</span></span><b id="sizeVal">0.60 m</b></div>
+      <input type="range" id="size" min="0.3" max="1" step="0.05" value="0.6">
+    </div>
+    <div class="ctrl">
+      <div class="row"><span>物块位置 <span class="m">k</span></span><b id="posVal">50%</b></div>
+      <input type="range" id="pos" min="0" max="100" step="1" value="50">
+    </div>
+
+    <label class="switch"><input type="checkbox" id="showForces" checked><span class="box"></span>显示受力矢量</label>
+    <label class="switch"><input type="checkbox" id="showDecomp"><span class="box"></span>显示重力分解</label>
+
+    <button id="release">▶ 释放物体</button>
+    <div class="hint" id="hint"></div>
+
+    <div class="readout">
+      <div class="item"><span>斜面长度 <span class="m">L</span></span><b id="rL">—</b></div>
+      <div class="item"><span>斜面高度 <span class="m">h</span></span><b id="rh">—</b></div>
+      <div class="item"><span>重力 <span class="m">G</span> = <span class="m">mg</span></span><b id="rG">—</b></div>
+      <div class="item"><span>支持力 <span class="m">N</span></span><b id="rN">—</b></div>
+      <div class="item"><span>下滑分力 <span class="m">G</span><sub>∥</sub></span><b id="rGp">—</b></div>
+      <div class="item"><span>最大静摩擦 <span class="m">f</span><sub>max</sub></span><b id="rF">—</b></div>
+      <div class="item"><span>运动状态</span><b id="rState">—</b></div>
+    </div>
+  </aside>
+</div>
+
+<script>(function(){"use strict";const t=document.getElementById("cv"),e=t.getContext("2d"),o=9.8,n={angle:30,base:4,mu:.3,mass:2,size:.6,pos:.5,showForces:!0,showDecomp:!1},i={scale:100,ox:0,oy:0};let s=!1,a=null,r=0,d=0,c=!1;function geom(){const t=n.angle*Math.PI/180,e=n.base*Math.tan(t),o=n.base/Math.cos(t),i=n.size/2,s=Math.max(i+.05,o-n.size/2);return{th:t,h:e,L:o,s0:i,s1:s}}function resize(){const o=window.devicePixelRatio||1,n=t.getBoundingClientRect(),i=Math.max(1,Math.round(n.width)),s=Math.max(1,Math.round(n.height));t.width=Math.round(i*o),t.height=Math.round(s*o),e.setTransform(o,0,0,o,0,0),draw()}function arrow(t,o,n,i,s,a,r){const d=n-t,c=i-o,l=Math.hypot(d,c);if(l<6)return;const h=d/l,m=c/l,f=Math.min(13,l*.34);if(e.save(),e.strokeStyle=s,e.fillStyle=s,e.lineCap="round",e.lineWidth=r?2:2.6,r&&e.setLineDash([7,5]),e.beginPath(),e.moveTo(t,o),e.lineTo(n-h*f*.85,i-m*f*.85),e.stroke(),e.setLineDash([]),e.beginPath(),e.moveTo(n,i),e.lineTo(n-h*f-m*f*.42,i-m*f+h*f*.42),e.lineTo(n-h*f+m*f*.42,i-m*f-h*f*.42),e.closePath(),e.fill(),a){const t=n+h*13,o=i+m*13;e.font='italic 600 14px "Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif',e.textAlign=h>.35?"left":h<-.35?"right":"center",e.textBaseline=m>.35?"top":m<-.35?"bottom":"middle",e.lineWidth=3.5,e.strokeStyle="rgba(8,12,20,.9)",e.strokeText(a,t,o),e.fillStyle=s,e.fillText(a,t,o)}e.restore()}function draw(){const s=t.clientWidth,a=t.clientHeight;if(!s||!a)return;e.clearRect(0,0,s,a);const{th:r,h:d,L:c,s0:l,s1:h}=geom(),m=n.size,f=n.base,u=-.45,p=f+.45,M=-.6,g=d+m*2.8,x=p-u,w=g-M,y=Math.min(s/x,a/w)*.9,k=(s-x*y)/2-u*y,b=(a-w*y)/2+g*y;i.scale=y,i.ox=k,i.oy=b;const P=(t,e)=>[k+t*y,b-e*y],v=e.createRadialGradient(s*.45,a*.32,10,s*.45,a*.32,Math.max(s,a)*.85);v.addColorStop(0,"#000000"),v.addColorStop(1,"#000000"),e.fillStyle=v,window.__gwSimBackground||e.fillRect(0,0,s,a);const[S,F]=P(u,0),[T]=P(p,0);e.strokeStyle="rgba(90,120,170,.22)",e.lineWidth=1;for(let t=S;t<=T+14;t+=15)e.beginPath(),e.moveTo(t,F),e.lineTo(t-12,F+12),e.stroke();e.strokeStyle="#3b4d6d",e.lineWidth=2,e.beginPath(),e.moveTo(S,F),e.lineTo(T,F),e.stroke();const[C,L]=P(0,0),[R,z]=P(f,0),[E,A]=P(f,d);e.beginPath(),e.moveTo(C,L),e.lineTo(R,z),e.lineTo(E,A),e.closePath();const W=e.createLinearGradient(0,A,0,L);W.addColorStop(0,"#33425f"),W.addColorStop(1,"#171f30"),e.fillStyle=W,e.fill(),e.strokeStyle="#4a6191",e.lineWidth=2,e.stroke(),e.beginPath(),e.moveTo(C,L),e.lineTo(E,A),e.strokeStyle="#7aa2e0",e.lineWidth=3,e.lineJoin="round",e.stroke();const G=Math.min(66,Math.max(34,c*y*.28));e.beginPath(),e.arc(C,L,G,-r,0),e.strokeStyle="#6f8fc4",e.lineWidth=1.6,e.stroke();const N=-r/2;e.textAlign="center",e.textBaseline="middle",e.fillStyle="#8fb3e8";const D=C+Math.cos(N)*(G+30),B=L+Math.sin(N)*(G+30);e.font='italic 600 15px "Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif',e.fillText("θ",D-16,B),e.font='600 13px ui-sans-serif,system-ui,"PingFang SC",sans-serif',e.fillText("= "+n.angle.toFixed(0)+"°",D+8,B);const I=[Math.cos(r),Math.sin(r)],q=[-Math.sin(r),Math.cos(r)],H=l+n.pos*(h-l),_=I[0]*H+q[0]*m/2,V=I[1]*H+q[1]*m/2,[X,Y]=P(_,V),J=m*y/2;e.save(),e.translate(X,Y),e.rotate(-r),e.beginPath(),e.roundRect?e.roundRect(-J,-J,J*2,J*2,Math.min(7,J*.3)):e.rect(-J,-J,J*2,J*2);const O=e.createLinearGradient(-J,-J,J,J);if(O.addColorStop(0,"#ffc078"),O.addColorStop(1,"#f08c00"),e.fillStyle=O,e.fill(),e.strokeStyle="#ffe8cc",e.lineWidth=2,e.stroke(),e.restore(),n.showForces){const t=n.mass*o,e=t*Math.cos(r),i=t*Math.sin(r),d=Math.min(i,n.mu*e),c=Math.min(s,a)*.23,l=c/t,h=X-q[0]*J,m=Y+q[1]*J;if(arrow(X,Y,X,Y+t*l,"#ff6b6b","G"),arrow(h,m,h+q[0]*e*l,m-q[1]*e*l,"#4dabf7","N"),d>1e-4&&arrow(h,m,h+I[0]*d*l,m-I[1]*d*l,"#51cf66","f"),n.showDecomp){const e=t*Math.cos(r);arrow(X,Y,X-I[0]*i*l,Y+I[1]*i*l,"#ffd43b","G∥",!0),arrow(X,Y,X-q[0]*e*l,Y+q[1]*e*l,"#ffd43b","G⊥",!0)}}}const el=t=>document.getElementById(t),mvar=t=>'<span class="m">'+t+"</span>";function updateReadout(){const{th:t,h:e,L:i}=geom(),s=n.mass*o,a=s*Math.cos(t),r=s*Math.sin(t),d=n.mu*a,c=r>d+1e-6,l=c?o*(Math.sin(t)-n.mu*Math.cos(t)):0;el("rL").textContent=i.toFixed(2)+" m",el("rh").textContent=e.toFixed(2)+" m",el("rG").textContent=s.toFixed(2)+" N",el("rN").textContent=a.toFixed(2)+" N",el("rGp").textContent=r.toFixed(2)+" N",el("rF").textContent=d.toFixed(2)+" N";const h=el("rState");c?(h.innerHTML="下滑 "+mvar("a")+" = "+l.toFixed(2)+" m/s²",h.className="moving"):(h.innerHTML="静止（"+mvar("f")+" = "+mvar("G")+"<sub>∥</sub>）",h.className="static")}const l=[{id:"angle",key:"angle",fmt:t=>t.toFixed(0)+"°"},{id:"base",key:"base",fmt:t=>t.toFixed(1)+" m"},{id:"mu",key:"mu",fmt:t=>t.toFixed(2)},{id:"mass",key:"mass",fmt:t=>t.toFixed(1)+" kg"},{id:"size",key:"size",fmt:t=>t.toFixed(2)+" m"},{id:"pos",key:"pos",fmt:t=>Math.round(t*100)+"%",tf:t=>t/100}];function syncPosSlider(){const t=Math.round(n.pos*100);el("pos").value=t,el("posVal").textContent=t+"%"}function startAnim(){const{th:t}=geom(),e=o*(Math.sin(t)-n.mu*Math.cos(t));if(e<=0){const t=el("hint");return t.innerHTML=mvar("μ")+" 足够大，物块保持静止 ✋",t.classList.add("show"),clearTimeout(t._t),t._t=setTimeout(()=>t.classList.remove("show"),2400),void 0}n.pos<=.005&&(n.pos=1,syncPosSlider()),s=!0,d=0,r=performance.now(),cancelAnimationFrame(a),a=requestAnimationFrame(step)}function step(t){if(!s)return;const e=Math.min((t-r)/1e3,.05);r=t;const{th:i,s0:c,s1:l}=geom(),h=o*(Math.sin(i)-n.mu*Math.cos(i));d+=h*e;let m=c+n.pos*(l-c)-d*e;if(m<=c)return m=c,n.pos=0,s=!1,syncPosSlider(),draw(),updateReadout(),void 0;n.pos=(m-c)/(l-c),syncPosSlider(),draw(),a=requestAnimationFrame(step)}function stopAnim(){s=!1,cancelAnimationFrame(a)}function toWorld(t,e){return[(t-i.ox)/i.scale,(i.oy-e)/i.scale]}function endDrag(e){if(!c)return;c=!1;try{t.releasePointerCapture(e.pointerId)}catch(o){}}l.forEach(t=>{const e=el(t.id),o=el(t.id+"Val"),i=t.tf||(t=>t);n[t.key]=i(parseFloat(e.value)),o.textContent=t.fmt(n[t.key]),e.addEventListener("input",()=>{stopAnim(),n[t.key]=i(parseFloat(e.value)),o.textContent=t.fmt(n[t.key]),draw(),updateReadout()})}),el("showForces").addEventListener("change",t=>{n.showForces=t.target.checked,draw()}),el("showDecomp").addEventListener("change",t=>{n.showDecomp=t.target.checked,draw()}),el("release").addEventListener("click",startAnim),t.addEventListener("pointerdown",e=>{const o=t.getBoundingClientRect(),i=e.clientX-o.left,s=e.clientY-o.top,[a,r]=toWorld(i,s),{th:d,s0:l,s1:h}=geom(),m=[Math.cos(d),Math.sin(d)],f=[-Math.sin(d),Math.cos(d)],u=l+n.pos*(h-l),p=m[0]*u+f[0]*n.size/2,M=m[1]*u+f[1]*n.size/2;Math.hypot(a-p,r-M)<n.size*1.1&&(c=!0,stopAnim(),t.setPointerCapture(e.pointerId))}),t.addEventListener("pointermove",e=>{if(!c)return;const o=t.getBoundingClientRect(),[i,s]=toWorld(e.clientX-o.left,e.clientY-o.top),{th:a,s0:r,s1:d}=geom(),l=i*Math.cos(a)+s*Math.sin(a),h=Math.min(d,Math.max(r,l));n.pos=(h-r)/(d-r),syncPosSlider(),draw(),updateReadout()}),t.addEventListener("pointerup",endDrag),t.addEventListener("pointercancel",endDrag);{let e=0;new ResizeObserver(()=>{e||(e=requestAnimationFrame(()=>{e=0,resize()}))}).observe(t.parentElement)}window.addEventListener("resize",resize),window.addEventListener("gw-sim-background",draw),resize(),updateReadout(),syncPosSlider(),requestAnimationFrame(resize)})();</script>
+<script src="panel-toggle.js" defer></script>
+</body>
+</html>

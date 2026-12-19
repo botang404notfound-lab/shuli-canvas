@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>带电粒子加速偏转 · 荧光屏演示</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000000;color:#dfe7f5;
+    font-family:"KaiTi","楷体","STKaiti","Kaiti SC",serif}
+  #app{display:flex;height:100vh;width:100vw}
+  #stage{flex:1;position:relative;min-width:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #panel{width:330px;flex:none;background:rgba(11,17,29,.94);border-left:1px solid #1b2740;
+    padding:18px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:15px;
+    font-family:"KaiTi","楷体","STKaiti","Kaiti SC",serif}
+  #panel h1{font-size:16px;margin:0 0 2px;letter-spacing:.5px;color:#9fc7ff;font-weight:600}
+  #panel .sub{font-size:12px;color:#5b6d8c;margin-top:-10px;line-height:1.6}
+  .row{display:flex;flex-direction:column;gap:7px}
+  .row label{font-size:13px;color:#93a7c6;display:flex;justify-content:space-between;
+    align-items:center;gap:8px}
+  .lbl{white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+  [data-tex]{font-style:normal}
+  .katex{font-size:1.03em}
+  .val{font-variant-numeric:tabular-nums;color:#63e6c0;font-weight:600;font-size:13px;
+    white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+    background:#1e2a44;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:linear-gradient(180deg,#7fd4ff,#2b8bd6);border:1px solid #a8e4ff;cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:1px solid #a8e4ff;
+    background:linear-gradient(180deg,#7fd4ff,#2b8bd6);cursor:pointer}
+  .readout{background:#0a1220;border:1px solid #1b2740;border-radius:9px;padding:11px 12px;
+    font-size:13px;line-height:2.0;font-variant-numeric:tabular-nums;color:#8aa0c0;
+    display:flex;flex-direction:column;gap:2px}
+  .readout .warn{color:#ff8f6b;font-size:12.5px}
+  .btns{display:flex;gap:9px}
+  button{flex:1;padding:9px 0;border-radius:8px;border:1px solid #24405f;background:#122036;
+    color:#9fc7ff;font-size:13px;cursor:pointer;transition:.15s;
+    font-family:"KaiTi","楷体","STKaiti","Kaiti SC",serif}
+  button:hover{background:#1a2c49;border-color:#35618f}
+  button.on{background:#123a3a;border-color:#2e8f80;color:#63e6c0}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#93a7c6;cursor:pointer;user-select:none}
+  .chk input{accent-color:#2b8bd6;width:15px;height:15px;cursor:pointer}
+  @media(max-width:820px){
+    #app{flex-direction:column}
+    #panel{width:100%;height:46%;border-left:none;border-top:1px solid #1b2740;
+      display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-content:start}
+    #panel h1,#panel .sub,.btns,.readout{grid-column:1/-1}
+  }
+</style>
+<link rel="stylesheet" href="dark-fix.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="panel">
+    <h1>带电粒子加速 · 偏转演示</h1>
+    <div class="sub">加速电压使粒子获得速度，偏转电压使其产生横向位移，最终打在荧光屏上发光。</div>
+
+    <div class="row">
+      <label>
+        <span class="lbl">加速电压 <i data-tex="U_1" data-fb="U₁"></i></span>
+        <span class="val" id="vU1"></span>
+      </label>
+      <input type="range" id="sU1" min="100" max="1600" step="10" value="800">
+    </div>
+    <div class="row">
+      <label>
+        <span class="lbl">偏转电压 <i data-tex="U_2" data-fb="U₂"></i></span>
+        <span class="val" id="vU2"></span>
+      </label>
+      <input type="range" id="sU2" min="-500" max="500" step="5" value="110">
+    </div>
+    <div class="row">
+      <label>
+        <span class="lbl">偏转板长度 <i data-tex="L" data-fb="L"></i></span>
+        <span class="val" id="vL"></span>
+      </label>
+      <input type="range" id="sL" min="30" max="100" step="1" value="68">
+    </div>
+    <div class="row">
+      <label>
+        <span class="lbl">偏转板间距 <i data-tex="d" data-fb="d"></i></span>
+        <span class="val" id="vG"></span>
+      </label>
+      <input type="range" id="sG" min="12" max="48" step="1" value="26">
+    </div>
+    <div class="row">
+      <label>
+        <span class="lbl">漂移区长度 <i data-tex="D" data-fb="D"></i></span>
+        <span class="val" id="vD"></span>
+      </label>
+      <input type="range" id="sD" min="10" max="80" step="1" value="32">
+    </div>
+
+    <div class="btns">
+      <button id="btnPause" class="on">⏸ 暂停</button>
+      <button id="btnReset">↻ 重置</button>
+    </div>
+
+    <div class="readout">
+      <div><span id="rV"></span></div>
+      <div><span id="rTheta"></span></div>
+      <div><span id="rY"></span></div>
+      <div id="rWarn" class="warn" style="display:none">⚠ 粒子打在偏转板上</div>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="cbField" checked> 显示电场线</label>
+    <label class="chk"><input type="checkbox" id="cbPath" checked> 显示预测轨迹</label>
+  </div>
+</div>
+
+<script>(function(){"use strict";function setMath(t,e,o){if(!t)return;if(window.katex)try{return katex.render(e,t,{throwOnError:!1,displayMode:!1}),void 0}catch(a){}t.textContent=o!=null?o:e}function boot(){const t=document.getElementById("cv"),e=t.getContext("2d"),o=document.getElementById("stage");let a=900,n=600,i=1;function resize(){const r=o.getBoundingClientRect();i=Math.min(window.devicePixelRatio||1,2),a=Math.max(r.width,100),n=Math.max(r.height,100),t.width=Math.round(a*i),t.height=Math.round(n*i),e.setTransform(i,0,0,i,0,0)}{let t=0;new ResizeObserver(()=>{t||(t=requestAnimationFrame(()=>{t=0,resize()}))}).observe(o)}const r=17588e7,l=.016,d=.008,s=0,c=16,m=24,h={U1:800,U2:110,L:68,d:26,D:32,showField:!0,showPath:!0};let f=null,u=1;function computeSim(){const t=h.U1,e=h.U2,o=h.L/1e3,a=h.d/1e3,n=h.D/1e3,i=Math.sqrt(2*r*t),s=i*i/(2*l),c=i/s,m=r*e/a,f=o/i;let u=1/0;Math.abs(m)>1e-6&&(u=Math.sqrt(a/Math.abs(m)));const g=u<=f,S=g?u:f,b=.5*m*S*S,y=m*S,p=g?0:n/i,M=b+y*p,x=d/i,v=c+x+S+p,w=c+x+f+n/i;return{v1:i,a1:s,t1:c,a2:m,t2:x,tc:f,t3:S,t4:p,tHit:u,hit:g,yExit:b,vy:y,yScreen:M,Tstop:v,Tfull:w,Lm:o,dm:a,Dm:n}}function posAt(t){const e=f,o=Math.min(t,e.Tstop),a=e.t1,n=e.t1+e.t2,i=e.t1+e.t2+e.t3;if(o<=a){const t=.5*e.a1*o*o;return{x:s+t*1e3,y:0}}if(o<=n){const t=o-a;return{x:c+e.v1*t*1e3,y:0}}if(o<=i){const t=o-n;return{x:m+e.v1*t*1e3,y:.5*e.a2*t*t*1e3}}const r=o-i;return{x:m+e.v1*e.t3*1e3+e.v1*r*1e3,y:e.yExit*1e3+e.vy*r*1e3}}const g={scale:6,ox:0,oy:0,yHalf:30};function W2S(t,e){return[g.ox+t*g.scale,g.oy-e*g.scale]}function updateView(){const t=f,e=Math.max(h.d/2+8,Math.abs(t.yScreen)*1e3+10,28),o=Math.min(e,110),i=-12,r=m+h.L+h.D+11,l=r-i,d=26,s=Math.max(a-d*2,60),c=Math.max(n-d*2,60),u=Math.min(s/l,c/(2*o));g.scale=u,g.ox=d+(s-l*u)/2-i*u,g.oy=n/2,g.yHalf=o}function kaiFont(t){return`${t}px "KaiTi","楷体","STKaiti","Kaiti SC",serif`}function arrow(t,o,a,n,i){const r=Math.atan2(n-o,a-t),l=.46;e.beginPath(),e.moveTo(t,o),e.lineTo(a,n),e.stroke(),e.beginPath(),e.moveTo(a-i*Math.cos(r-l),n-i*Math.sin(r-l)),e.lineTo(a,n),e.lineTo(a-i*Math.cos(r+l),n-i*Math.sin(r+l)),e.stroke()}function drawBackground(){if(window.__gwSimBackground)return e.clearRect(0,0,a,n),void 0;const t=e.createRadialGradient(a*.44,n*.5,0,a*.44,n*.5,Math.max(a,n)*.8);t.addColorStop(0,"#000000"),t.addColorStop(1,"#000000"),e.fillStyle=t,e.fillRect(0,0,a,n),e.strokeStyle="rgba(90,140,220,0.045)",e.lineWidth=1;const o=42;e.beginPath();for(let i=0;i<a;i+=o)e.moveTo(i+.5,0),e.lineTo(i+.5,n);for(let i=0;i<n;i+=o)e.moveTo(0,i+.5),e.lineTo(a,i+.5);e.stroke()}function drawAccelerator(){const t=g.scale,[o,a]=W2S(s,0),[n]=W2S(c,0),i=h.d/2*t,r=e.createLinearGradient(o,0,n,0);r.addColorStop(0,"rgba(255,150,60,0.14)"),r.addColorStop(1,"rgba(90,170,255,0.18)"),e.fillStyle=r,e.fillRect(o,a-i,n-o,i*2),e.strokeStyle="rgba(130,165,215,0.28)",e.lineWidth=1,e.beginPath(),e.moveTo(o,a-i),e.lineTo(n,a-i),e.moveTo(o,a+i),e.lineTo(n,a+i),e.stroke(),e.fillStyle="#f59e0b",e.fillRect(o-2.5,a-i,5,i*2);const l=Math.max(4,3*t);if(e.fillStyle="#60a5fa",e.fillRect(n-2.5,a-i,5,i-l),e.fillRect(n-2.5,a+l,5,i-l),h.showField){e.strokeStyle="rgba(130,200,255,0.6)",e.lineWidth=1.8;for(let t=-2;t<=2;t++){const e=a+t*i*.4;arrow(n-9,e,o+9,e,10)}}e.font=kaiFont(Math.max(10,Math.min(13,t*2))),e.textAlign="center",e.textBaseline="bottom",e.fillStyle="rgba(150,180,215,0.75)",e.fillText("加速区",(o+n)/2,a-i-7)}function drawDeflector(){const t=g.scale,o=h.L,a=h.d,[n,i]=W2S(m,a/2),[r]=W2S(m+o,a/2),[,l]=W2S(0,-a/2);e.fillStyle="rgba(120,140,200,0.055)",e.fillRect(n,i,r-n,l-i);const d=h.U2<0;if(h.showField&&Math.abs(h.U2)>2){e.strokeStyle="rgba(160,210,255,0.68)",e.lineWidth=1.9;const t=8;for(let e=0;e<=t;e++){const o=n+(r-n)*e/t;d?arrow(o,l-7,o,i+7,13):arrow(o,i+7,o,l-7,13)}}e.lineCap="round",e.lineWidth=Math.max(4.5,2*t),e.strokeStyle="#7d8ea8",e.beginPath(),e.moveTo(n,i),e.lineTo(r,i),e.stroke(),e.beginPath(),e.moveTo(n,l),e.lineTo(r,l),e.stroke();const s=(n+r)/2;e.font=kaiFont(Math.max(10,Math.min(13,t*2))),e.textAlign="center",e.textBaseline="bottom",e.fillStyle="rgba(150,180,215,0.75)",e.fillText("偏转板",s,i-16)}function drawScreen(){const t=g.scale,[o]=W2S(m+h.L+h.D,0),a=g.yHalf*.95,[,n]=W2S(0,a),[,i]=W2S(0,-a);e.strokeStyle="rgba(80,255,190,0.85)",e.lineWidth=2.5,e.beginPath(),e.moveTo(o,n),e.lineTo(o,i),e.stroke(),e.font=kaiFont(Math.max(10,Math.min(13,t*2))),e.textAlign="center",e.textBaseline="bottom",e.fillStyle="rgba(120,235,200,0.85)",e.fillText("荧光屏",o,n-8)}function drawSpot(t){if(t<=.01||f.hit)return;const[o]=W2S(m+h.L+h.D,0),[,a]=W2S(0,f.yScreen*1e3),n=Math.max(10,g.scale*5),i=e.createRadialGradient(o,a,0,o,a,n);i.addColorStop(0,`rgba(190,255,235,${.95*t})`),i.addColorStop(.28,`rgba(90,255,200,${.55*t})`),i.addColorStop(.62,`rgba(40,200,160,${.18*t})`),i.addColorStop(1,"rgba(20,120,100,0)"),e.save(),e.globalCompositeOperation="lighter",e.fillStyle=i,e.beginPath(),e.arc(o,a,n,0,Math.PI*2),e.fill(),e.restore(),e.fillStyle=`rgba(230,255,250,${t})`,e.beginPath(),e.arc(o,a,Math.max(1.6,g.scale*.8),0,Math.PI*2),e.fill()}function drawPath(t){const o=f,a=260;if(h.showPath){e.beginPath();let t=!1;for(let n=0;n<=a;n++){const i=posAt(o.Tstop*n/a),[r,l]=W2S(i.x,i.y);t?e.lineTo(r,l):(e.moveTo(r,l),t=!0)}e.strokeStyle="rgba(110,190,255,0.16)",e.lineWidth=1.6,e.setLineDash([4,5]),e.stroke(),e.setLineDash([])}const n=Math.max(1,Math.floor(a*Math.min(t/o.Tstop,1)));e.beginPath();let i=!1;for(let r=0;r<=n;r++){const t=posAt(o.Tstop*r/a),[n,l]=W2S(t.x,t.y);i?e.lineTo(n,l):(e.moveTo(n,l),i=!0)}e.lineCap="round",e.lineJoin="round",e.strokeStyle="rgba(90,200,255,0.16)",e.lineWidth=7,e.stroke(),e.strokeStyle="rgba(140,225,255,0.85)",e.lineWidth=2,e.stroke()}function drawParticle(t){const o=posAt(t),[a,n]=W2S(o.x,o.y),i=Math.max(3.2,g.scale*1.15);e.save(),e.globalCompositeOperation="lighter";const r=e.createRadialGradient(a,n,0,a,n,i*4.2);r.addColorStop(0,"rgba(255,255,255,0.95)"),r.addColorStop(.2,"rgba(160,235,255,0.7)"),r.addColorStop(.55,"rgba(60,170,255,0.22)"),r.addColorStop(1,"rgba(30,90,200,0)"),e.fillStyle=r,e.beginPath(),e.arc(a,n,i*4.2,0,Math.PI*2),e.fill(),e.fillStyle="#ffffff",e.beginPath(),e.arc(a,n,i*.62,0,Math.PI*2),e.fill(),e.restore()}function drawHitSpark(t){if(!f.hit)return;const o=posAt(f.Tstop),[a,n]=W2S(o.x,o.y),i=.55+.45*Math.sin(performance.now()/60),r=Math.min(1,.35+i);e.save(),e.globalCompositeOperation="lighter";const l=e.createRadialGradient(a,n,0,a,n,22);l.addColorStop(0,`rgba(255,240,180,${r})`),l.addColorStop(.4,`rgba(255,150,60,${.5*r})`),l.addColorStop(1,"rgba(255,80,0,0)"),e.fillStyle=l,e.beginPath(),e.arc(a,n,22,0,Math.PI*2),e.fill(),e.restore()}let S=0,b=0,y=!1,p=3e3,M=0;const x=document.getElementById("rV"),v=document.getElementById("rTheta"),w=document.getElementById("rY"),T=document.getElementById("rWarn");function recompute(){f=computeSim(),p=Math.max(700,Math.min(6500,3e3*(f.Tstop/u))),updateReadout()}function updateReadout(){const t=f,e=t.yScreen*1e3,o=Math.atan(t.vy/t.v1)*180/Math.PI;setMath(x,`v = ${(t.v1/1e6).toFixed(2)} \\times 10^{6}\\ \\mathrm{m/s}`,`v = ${(t.v1/1e6).toFixed(2)}×10⁶ m/s`),setMath(v,`\\theta = ${o.toFixed(1)}^{\\circ}`,`θ = ${o.toFixed(1)}°`),setMath(w,`y = ${e.toFixed(1)}\\ \\mathrm{mm}`,`y = ${e.toFixed(1)} mm`),T.style.display=t.hit?"block":"none"}function loop(t){M||(M=t);let e=t-M;M=t,e>60&&(e=60),y||(b>0?(b-=e,b<=0&&(S=0,b=0)):(S+=e/p,S>=1&&(S=1,b=520))),updateView();const o=S*f.Tstop;drawBackground(),drawScreen();let a=0;if(!f.hit){const t=posAt(o).x,e=m+h.L+h.D,n=e-t;a=Math.max(0,Math.min(1,1-n/Math.max(12,h.D*.85)))}drawSpot(a),drawDeflector(),drawAccelerator(),drawPath(o),drawHitSpark(o),drawParticle(o),requestAnimationFrame(loop)}function bindSlider(t,e,o,a){const n=document.getElementById(t),i=document.getElementById("v"+t.slice(1)),apply=()=>{h[e]=parseFloat(n.value),setMath(i,o(h[e]),a(h[e])),recompute()};n.addEventListener("input",apply),apply()}bindSlider("sU1","U1",t=>`${t}\\ \\mathrm{V}`,t=>`${t} V`),bindSlider("sU2","U2",t=>`${t}\\ \\mathrm{V}`,t=>`${t} V`),bindSlider("sL","L",t=>`${t}\\ \\mathrm{mm}`,t=>`${t} mm`),bindSlider("sG","d",t=>`${t}\\ \\mathrm{mm}`,t=>`${t} mm`),bindSlider("sD","D",t=>`${t}\\ \\mathrm{mm}`,t=>`${t} mm`),document.getElementById("cbField").addEventListener("change",t=>{h.showField=t.target.checked}),document.getElementById("cbPath").addEventListener("change",t=>{h.showPath=t.target.checked});const k=document.getElementById("btnPause");k.addEventListener("click",()=>{y=!y,k.textContent=y?"▶ 继续":"⏸ 暂停",k.classList.toggle("on",!y)}),document.getElementById("btnReset").addEventListener("click",()=>{S=0,b=0,M=0}),document.querySelectorAll("[data-tex]").forEach(t=>{setMath(t,t.dataset.tex,t.dataset.fb||"")}),resize(),f=computeSim(),u=f.Tstop,recompute(),S=0,requestAnimationFrame(loop)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot):boot()})();</script>
+<script src="panel-toggle.js" defer></script>
+</body>
+</html>

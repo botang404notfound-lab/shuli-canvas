@@ -1,0 +1,409 @@
+/* 教材仿真沿用物理仿真的黑底、青色控件和可折叠参数栏。 */
+@import url('sim-unified.css');
+
+html.tb-sim {
+  --tb-page: #000;
+  --tb-stage: #000;
+  --tb-panel: #080808;
+  --tb-group: #111;
+  --tb-text: #f2f7ff;
+  --tb-muted: #c5d4e7;
+  --tb-line: #3f5575;
+  --tb-accent: #2ee6c5;
+  --tb-active: #08796d;
+  --tb-track: #3f5575;
+  --tb-stage-height: clamp(220px, calc(100dvh - 104px), 920px);
+  color-scheme: dark;
+}
+
+html.tb-sim.gw-sim-light {
+  --tb-page: #fff;
+  --tb-stage: #fff;
+  --tb-panel: #f5f7fa;
+  --tb-group: #fff;
+  --tb-text: #1b2433;
+  --tb-muted: #475569;
+  --tb-line: #cbd5e1;
+  --tb-accent: #0f766e;
+  --tb-active: #0f766e;
+  --tb-track: #cbd5e1;
+  color-scheme: light;
+}
+
+html.tb-sim,
+.tb-sim body {
+  background: var(--tb-page) !important;
+  color: var(--tb-text) !important;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tb-sim body { display: block; }
+.tb-sim :where(main, #app) {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.tb-sim :where(main, #app)[data-tb-layout] { padding: 0 !important; }
+.tb-sim :where(header) { padding: 8px 12px; }
+.tb-sim :where(header, h1, h2, h3, p, div, span:not(.gw-stage-brand), label, small, strong, b, footer) {
+  color: inherit !important;
+  overflow-wrap: anywhere;
+}
+.tb-sim :where(h1) { color: var(--tb-text) !important; font-size: clamp(16px, 2vw, 21px) !important; }
+.tb-sim :where(.hint, .note, .sub, .muted, .tip, figcaption, small, .caption, .stagehead, .stagefoot, .formula) {
+  color: var(--tb-muted) !important;
+}
+
+.tb-sim [data-tb-layout] {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 30%, 340px) !important;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: start !important;
+  gap: 0 !important;
+  min-width: 0;
+  min-height: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tb-sim .gw-stage-brand-grid {
+  grid-area: 1 / 1 / span 2 / 2;
+}
+
+.tb-sim [data-tb-stage] {
+  grid-area: 1 / 1 / span 2 / 2;
+  position: relative;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none;
+  box-sizing: border-box;
+  background: var(--tb-stage) !important;
+  border-color: var(--tb-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.tb-sim [data-tb-stage]:is(svg, canvas),
+.tb-sim [data-tb-stage] > :is(svg, canvas),
+.tb-sim [data-tb-stage] :is(#art, #lab) > svg {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: var(--tb-stage-height) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-inline: auto;
+}
+
+.tb-sim [data-tb-panel] {
+  grid-area: 2 / 2;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 9px;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: var(--tb-stage-height);
+  margin: 0 !important;
+  padding: 12px !important;
+  box-sizing: border-box;
+  overflow: auto !important;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  background: var(--tb-panel) !important;
+  color: var(--tb-text) !important;
+  border: 0 !important;
+  border-left: 2px solid var(--tb-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.tb-sim [data-tb-panel] :where(.controls, #toolbar, .options, .switches, .toggles, .checks, .buttons, .btns, .toolbar, .range) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  min-width: 0;
+  margin: 0;
+}
+.tb-sim [data-tb-panel] :where(.readout, .results, .metrics) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)) !important;
+}
+.tb-sim [data-tb-panel] :where(.buttons, .btns, #toolbar, .toolbar, .sol-row) { flex-wrap: wrap; }
+.tb-sim [data-tb-panel] :where(.controls > *, .buttons > *, .btns > *, .tools > *, .check, label, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tb-sim :where(header, .toolbar, .panel, .board, .figure, .paper, .plot, #studentTools, .sceneWrap, #demo, .sol-bar) {
+  color: var(--tb-text) !important;
+  background: var(--tb-panel) !important;
+  border-color: var(--tb-line) !important;
+  box-shadow: none !important;
+}
+.tb-sim :where(.control, .param, .ctrl, .read, .readout, .readout > div, .metric, .answer, .results, .status, .analysis,
+  .note, .legend, .formula, .sceneWrap, .balance, .checks, .chip) {
+  color: var(--tb-muted) !important;
+  background: var(--tb-group) !important;
+  border-color: var(--tb-line) !important;
+}
+.tb-sim [data-tb-panel] :where(.control, .param, .ctrl, .field, .range-row, .slider-row, .sol-row, .readout, .results) {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--tb-line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.tb-sim :where(output, .val, .value, .num, .readout b, .readout strong, .metric strong, .results strong, .stat strong) {
+  color: var(--tb-accent) !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-sim :where(button, select, input:not([type]), input[type=number], input[type=text], textarea) {
+  box-sizing: border-box;
+  background: var(--tb-group) !important;
+  color: var(--tb-text) !important;
+  border: 1px solid var(--tb-line) !important;
+  border-radius: 9px !important;
+  min-height: 34px;
+  font: inherit;
+}
+.tb-sim :where(button:not(:disabled), select, summary) { cursor: pointer; }
+.tb-sim button:hover:not(:disabled), .tb-sim select:hover { border-color: var(--tb-accent) !important; }
+.tb-sim :where(button.primary, button.on, button.active, button.selected, button[aria-pressed="true"]) {
+  background: var(--tb-active) !important;
+  border-color: var(--tb-accent) !important;
+  color: #fff !important;
+}
+.tb-sim :where(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--tb-accent) !important;
+  outline-offset: 2px;
+}
+
+.tb-sim input:is([type=checkbox], [type=radio]) { accent-color: var(--tb-accent); }
+.tb-sim input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  margin-inline: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tb-sim input[type=range]::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 4px;
+  background: var(--tb-track);
+}
+.tb-sim input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8.5px;
+  border: 3px solid var(--tb-accent);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.tb-sim [data-tb-toggle] {
+  grid-area: 1 / 2;
+  justify-self: end;
+  z-index: 4;
+  min-height: 38px;
+  padding: 6px 12px;
+  margin: 5px 8px 6px;
+  border-color: var(--tb-accent) !important;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tb-sim #panelBtn[data-tb-toggle] { position: absolute; top: 0; right: 0; }
+.tb-sim [data-tb-layout]:has(#panelBtn) [data-tb-panel] { grid-row: 1 / span 2; }
+.tb-sim [data-tb-layout]:is([data-tb-collapsed], .hide-panel),
+.tb-sim :is(body.clean, body.figure, body.figure-only, #app.present, #app.hide) [data-tb-layout],
+.tb-sim #app:is(.present, .hide)[data-tb-layout] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.tb-sim [data-tb-layout]:is([data-tb-collapsed], .hide-panel) > [data-tb-panel] { display: none !important; }
+.tb-sim [data-tb-collapsed] > [data-tb-toggle] { grid-area: 1 / 1; }
+.tb-sim :is(body.clean, body.figure, body.figure-only, #app.present, #app.hide) [data-tb-toggle] { display: none; }
+.tb-sim :is(body.clean, body.figure, body.figure-only, #app.present, #app.hide) [data-tb-panel] { display: none !important; }
+
+.tb-sim svg { background-color: transparent; }
+/* 提亮深灰图线，保留磁极、线圈和箭头本来的识别色。 */
+.tb-sim:not(.gw-sim-light) svg :is(rect[fill="#fff"], rect[fill="#ffffff"], rect[fill="white"],
+  rect[fill="#FFF"], rect[fill="#FFFFFF"], rect[fill="#f7f9fb"], rect[fill="#f8fafc"],
+  rect[fill="#fafafa"], rect[fill="#f9fbfc"]) { fill: var(--tb-stage) !important; }
+.tb-sim:not(.gw-sim-light) svg :is([stroke="#231f20"], [stroke="#222"], [stroke="#222222"],
+  [stroke="#333"], [stroke="#333333"], [stroke="#000"], [stroke="#000000"], [stroke="#111"],
+  [stroke="#1a1a1a"], [stroke="#2b2b2b"], [stroke="#30383a"], [stroke="#444"], [stroke="#555"],
+  [stroke="#38525a"], [stroke="#49606a"], [stroke="#4c5960"], [stroke="#52616a"], [stroke="#647078"],
+  [stroke="#65736e"], [stroke="#96989a"], [stroke="#c0cccc"]) { stroke: var(--tb-muted) !important; }
+.tb-sim:not(.gw-sim-light) svg :is([fill="#231f20"], [fill="#222"], [fill="#222222"],
+  [fill="#333"], [fill="#333333"], [fill="#000"], [fill="#000000"]) { fill: var(--tb-text) !important; }
+.tb-sim:not(.gw-sim-light) svg :is(text, tspan):is([fill="#30383a"], [fill="#4c5960"],
+  [fill="#25221d"], [fill="#292d30"], [fill="#3e4648"], [fill="#35464b"], [fill="#314f65"],
+  [fill="#303336"], [fill="#505b60"], [fill="#535b60"], [fill="#555"], [fill="#46515a"],
+  [fill="#24272a"], [fill="#32332e"], [fill="#21282d"], [fill="#25313a"], [fill="#39434a"]) {
+  fill: var(--tb-muted) !important;
+}
+
+@media (max-width: 620px) {
+  html.tb-sim { --tb-stage-height: clamp(205px, 52dvh, 470px); }
+  .tb-sim :where(main, #app) {
+    height: auto !important;
+    overflow: visible;
+    padding: 6px !important;
+  }
+  .tb-sim [data-tb-layout] { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto auto; }
+  .tb-sim [data-tb-stage] { grid-area: 1 / 1; }
+  .tb-sim .gw-stage-brand-grid { grid-area: 1 / 1 / 2 / 2; }
+  .tb-sim [data-tb-toggle] { grid-area: 2 / 1; }
+  .tb-sim [data-tb-panel],
+  .tb-sim [data-tb-layout]:has(#panelBtn) [data-tb-panel] {
+    grid-area: 3 / 1;
+    max-height: none;
+    border-left: 0 !important;
+    border-top: 2px solid var(--tb-line) !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .tb-sim :where(button, select) { min-height: 42px; }
+  .tb-sim input[type=range] { height: 36px; }
+}
+
+/* ========== 统一模板覆盖（30+ 教材图元页，不影响例外 B 自主接线/实验台） ========== */
+html.tb-unified,
+html.tb-unified body {
+  height: 100% !important;
+  overflow: hidden !important;
+  background: var(--u-bg) !important;
+  color: var(--u-text) !important;
+}
+
+html.tb-unified body {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html.tb-unified [data-tb-hidden-chrome],
+html.tb-unified [data-tb-hidden-ctrl] {
+  display: none !important;
+}
+
+html.tb-unified body > :is(main, #app, .app, .wrap):not([data-tb-layout]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+html.tb-unified [data-tb-layout] {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) var(--u-panel-w) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+html.tb-unified [data-tb-layout][data-tb-collapsed] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html.tb-unified [data-tb-stage] {
+  grid-area: 1 / 1 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px !important;
+  background: var(--u-stage) !important;
+}
+
+html.tb-unified .gw-stage-brand-grid {
+  grid-area: 1 / 1 / 2 / 2;
+}
+
+html.tb-unified [data-tb-stage]:is(svg, canvas),
+html.tb-unified [data-tb-stage] > :is(svg, canvas),
+html.tb-unified [data-tb-stage] :is(#art, #lab) > svg {
+  height: 100% !important;
+  max-height: calc(100dvh - 58px) !important;
+}
+
+html.tb-unified [data-tb-panel] {
+  grid-area: 1 / 2 !important;
+  width: var(--u-panel-w) !important;
+  max-height: 100% !important;
+  height: 100% !important;
+  padding: 10px 12px 16px !important;
+  gap: 10px !important;
+  background: var(--u-panel) !important;
+  border-left: 2px solid var(--u-border) !important;
+  overflow-y: auto !important;
+  font-family: var(--u-font) !important;
+}
+
+html.tb-unified [data-tb-panel] .u-btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.tb-unified [data-tb-panel] .u-btn-grid > button {
+  flex: 1 1 calc(50% - 3px);
+  min-width: 96px;
+}
+
+html.tb-unified [data-tb-panel] :where(.section, .control, .controls, .options, .checks, .readout, .results, .legend, .status, .formula, .panel) {
+  background: var(--u-card) !important;
+  border: 1.5px solid var(--u-border) !important;
+  border-radius: 12px !important;
+  padding: 10px !important;
+  margin: 0 !important;
+}
+
+html.tb-unified [data-tb-panel] :where(.section .control, .controls .control, .u-group .control, .panel .control, .readout > div) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 2px 0 !important;
+}
+
+@media (max-width: 620px) {
+  html.tb-unified [data-tb-layout] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 44%) !important;
+  }
+  html.tb-unified [data-tb-layout][data-tb-collapsed] {
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  html.tb-unified [data-tb-panel] {
+    grid-area: 2 / 1 !important;
+    width: 100% !important;
+    border-left: 0 !important;
+    border-top: 2px solid var(--u-border) !important;
+  }
+}

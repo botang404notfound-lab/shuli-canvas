@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN" data-stage-background="black">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-99o83IE+tAD+0M2pZOz64Q7CR8rQfwPMd4091tt1h4w=' 'sha256-yHKsoMoBeowsB+E9E5Uxr7GQlvbSNqdg7B/i3ye7ROE='">
+<title>楞次定律 · 磁体靠近或远离铝环</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b3044;--muted:#60758a;--line:#dfe7ed;--accent:#007e7b;--wash:#e7f6f3;--paper:#fff;--slate:#f1f5f8;--red:#d53b43;--blue:#1473bd;--field:#1773c2;--ind:#c55922;--cur:#008566;--force:#8c45be}
+body{margin:0;color:var(--ink);background:#f1f4f7;font:14px/1.45 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header,header>div,.page-actions,.row,.toolbar,.group,.simctrl,.title,.num,.check,.head,.toolset{display:flex;align-items:center}
+header{flex:none;padding:0 20px;height:62px;background:white;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+header>div{gap:8px}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:.02em;white-space:nowrap}h2{font-size:16px}h3{font-size:15px}
+.subtitle{border-left:1px solid var(--line);padding-left:14px;margin-left:6px;color:#54697f;font-size:15px}
+button,select{color:inherit;background:var(--paper);font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:6px 12px;font-weight:500;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{border-color:#96c9c7;background:var(--wash);color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #69beb9;outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:34px;height:34px;margin-right:2px;color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,366px);gap:14px;padding:14px}
+section,aside{min-height:0;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+section{display:flex;flex-direction:column}
+aside{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c1d2dd transparent;padding:0 16px}
+.block{padding:17px 0}
+.block+.block{border-top:1px solid var(--line)}
+.title,.row,.num,.head,.toolbar,.simctrl{justify-content:space-between;gap:8px}
+.title{margin-bottom:12px}.hint,small,.muted{font-size:12px;color:var(--muted)}
+.group{background:var(--slate);padding:3px;border-radius:9px;gap:2px;max-width:100%}
+.group button{background:none;flex:1;padding:5px 11px;border:1px solid transparent;color:var(--muted);min-height:31px;border-radius:7px;font-size:13px}
+.group button[aria-pressed=true]{color:var(--accent);background:var(--paper);box-shadow:0 1px 4px #132e4521;font-weight:650}
+.group button:hover{color:var(--accent)}
+#circuit button{padding:3px 9px;min-height:29px}
+#cases,.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cases button{display:flex;gap:6px;min-height:42px;padding:6px}
+#cases button[aria-pressed=true]{border-color:#70b9b0;background:#effaf7;color:#096764}
+.pole{font:bold 16px/1 Arial,sans-serif}
+.n{color:var(--red)}.s{color:var(--blue)}
+#cases svg{width:16px;margin-left:2px}
+#drive button{font-size:14px;padding:5px 6px}
+.slider{margin-top:13px}
+.num{font-size:13px;font-weight:550}
+.num output{font:600 14px/1.3 system-ui,sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:2px 0 0;display:block;accent-color:var(--accent);height:22px;cursor:pointer}
+.checks{gap:6px 8px}
+.check{cursor:pointer;gap:7px;min-height:31px;font-size:13px;white-space:nowrap}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--t,var(--accent));margin:0;cursor:pointer}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--t);margin-left:0}
+details summary{cursor:pointer;font-weight:600;font-size:14px;display:list-item}
+details p{margin-top:8px}
+.controls{display:grid;gap:8px}
+.page-actions{gap:6px;flex-wrap:wrap}
+.page-actions button{flex:1;padding-inline:8px;font-size:13px}
+.toolbar{flex-wrap:wrap;gap:6px}
+#modes{flex:1}
+#modes button{padding-inline:7px}
+.toolset{gap:4px}.toolset button{min-width:32px;padding:5px 6px}.toolset .optional{display:none}
+.board{position:relative;min-height:0;flex:1}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{margin:0;overflow-wrap:anywhere}
+.info{display:grid;gap:10px}
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:8px;border-radius:9px;background:var(--slate);font-size:12px;font-weight:550}
+
+#flowState{color:var(--cur)}#forceState{color:var(--force)}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px}
+.readings>div{text-align:center;min-width:0;color:var(--muted);font-size:13px}
+.readings>div:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+.readings b{font:600 16px/1.4 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.readings output{display:block;white-space:nowrap;margin-top:3px}
+.readings output span{display:block;font-size:11px}
+var,.math{font-family:"Cambria Math","Times New Roman",serif}
+var{font-size:1.09em}sub,sup{font-size:.75em}sub{vertical-align:-.2em}
+.simctrl,.simctrl .row{flex-wrap:wrap}
+.simctrl .row{gap:7px}
+.primary{background:var(--accent);color:var(--paper);border:none;min-width:93px}
+.primary:hover{color:#fff;background:#006863}
+#rate{font-variant-numeric:tabular-nums;padding:5px;font-size:13px}
+
+
+dialog{padding:0;width:min(740px,94vw);max-height:88dvh;border:0;border-radius:16px;box-shadow:0 12px 80px #0a223445;color:#203449;line-height:1.75}
+dialog::backdrop{background:#11293f69}
+dialog .head{position:sticky;top:0;padding:12px 20px;background:white;border-bottom:1px solid #e0e9ef;z-index:1}
+dialog .content{padding:14px 22px 24px}dialog h3{margin:16px 0 5px;color:#007773}dialog p{margin:5px 0}
+.math{background:#f2f6f8;padding:8px 14px;border-radius:6px;font-size:17px;line-height:1.65;overflow-wrap:anywhere;margin:8px 0}
+#extra{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:10px 0}
+#extra>div{border-bottom:1px solid #e1e9ef;display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:6px 0}
+#extra b{font-variant-numeric:tabular-nums;font-weight:550}
+[hidden]{display:none!important}
+html[data-stage-background=black] section{--paper:#000;--ink:#edf5fd;--line:#314251;--slate:#19283a;--muted:#b4c3d6;--accent:#6fdad1;--cur:#5bd9b7;--force:#d6a2ff;--wash:#173637;color:var(--ink);background:var(--paper);color-scheme:dark}
+.stage-only header,.stage-only aside{display:none}
+.stage-only main{display:block;padding:0}.stage-only section{height:100%;border:0;border-radius:0}
+@media(max-height:790px){
+header{height:54px}main{gap:10px;padding:10px}.block{padding:12px 0}.title{margin-bottom:9px}.slider{margin-top:8px}.checks{gap:3px 7px}}
+@media(max-width:1050px){
+header{padding:0 12px}.subtitle{font-size:13px}.group button{padding-inline:7px}aside{padding-inline:12px}}
+@media(max-width:850px){.subtitle{display:none}}
+@media(max-width:925px) and (orientation:portrait), (max-width:620px){
+header{height:49px;padding:0 9px}h1{font-size:18px}.logo{width:27px;height:27px}
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:6px;gap:6px}
+section,aside{border-radius:11px}.block{padding:10px 0}
+#extra{grid-template-columns:1fr}dialog .content{padding:10px 14px}.math{font-size:15px}}
+@media(max-height:570px) and (orientation:landscape){
+header{height:42px}h1{font-size:17px}.logo{width:27px}.subtitle{display:none}
+main{gap:5px;padding:4px}.block{padding:8px 0}aside{padding-inline:9px}
+.page-actions button,.simctrl button,.simctrl select{min-height:31px;padding:3px 7px}
+.group button{padding:3px 5px;min-height:28px}}
+body.fallback main{padding:0;gap:0}body.fallback section,body.fallback aside{border-radius:0}body.fallback header{height:40px}
+</style></head>
+<body>
+<header>
+<div><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="22" cy="18" rx="8" ry="14" transform="rotate(22 22 18)"/><path d="M3 18h28m-5-4 5 4-5 4M6 12h6M4 24h5"/></svg><h1>楞次定律</h1><span class="subtitle">磁体靠近或远离铝环</span></div>
+</header>
+<main>
+<section aria-label="实验演示">
+<div class="board"><canvas id="c" aria-label="可拖动磁铁，旋转三维场景，观察铝环运动与感应电流"></canvas></div>
+</section>
+<aside aria-label="实验控制与实时数据">
+<div class="block controls">
+<div class="page-actions"><button id="about"><svg viewBox="0 0 24 24"><path d="M3 6q4-3 9 0 5-3 9 0v14q-5-3-9 0-5-3-9 0zM12 6v14"/></svg><span>模型与方程</span></button>
+<button id="reset" title="复位实验" aria-label="复位实验"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.2 7M4 4v6h6"/></svg><span>复位</span></button>
+<button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span>全屏</span></button></div>
+<div class="toolbar">
+<div class="group" id="modes" aria-label="观察视角"><button data-mode="3d">三维视图</button><button data-mode="side">侧剖面</button><button data-mode="end">从磁铁看</button></div>
+<div class="toolset"><button id="home" title="恢复视角" aria-label="恢复视角"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span class="optional">恢复视角</span></button>
+<button id="bg" title="切换黑白背景" aria-label="切换黑白背景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg><span class="optional">黑底</span></button></div>
+</div>
+<div class="hint" id="hint"></div>
+<div class="simctrl"><div class="row"><button id="play" class="primary"></button><button id="single" title="前进 10 毫秒"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></svg>单步</button>
+<select id="rate" aria-label="演示倍速" title="演示倍速"><option value=".1">0.1 ×</option><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1">1 ×</option><option value="2">2 ×</option></select></div>
+</div>
+</div>
+<div class="block">
+<div class="info">
+<div class="status"><span id="motionState"></span><span id="fluxState"></span><span id="flowState"></span><span id="forceState"></span></div>
+<div class="readings">
+<div>外磁通量 <var>Φ</var><output><b id="phi">0</b><span>mWb</span></output></div>
+<div>电动势 <var>ε</var><output><b id="emf">0</b><span>mV</span></output></div>
+<div>环流 <var>I</var><output><b id="amp">0</b><span>A</span></output></div>
+<div>安培力 <var>F</var><sub>x</sub><output><b id="fx">0</b><span>mN</span></output></div>
+<div>摆角 <var>θ</var><output><b id="theta">0</b><span>°</span></output></div>
+<div>时间 <var>t</var><output><b id="clock">0.00</b><span>s</span></output></div>
+</div></div>
+</div>
+<div class="block">
+<div class="title"><h2>实验情景</h2><div class="group" id="circuit"><button id="closed">闭合环</button><button id="open">断开环</button></div></div>
+<div id="cases"></div>
+</div>
+<div class="block">
+<div class="title"><h2>磁铁运动</h2><span class="muted" id="poleRead"></span></div>
+<div class="group" id="drive"><button id="near">靠近</button><button id="stop">停住磁铁</button><button id="far">远离</button></div>
+<div class="slider"><label class="num" for="speed">设定速率 <output id="ospeed"></output></label><input type="range" id="speed" min=".02" max=".30" step=".01"></div>
+<div class="slider"><label class="num" for="position">磁铁中心到平衡面的距离 <output id="oposition"></output></label><input type="range" id="position" min=".15" max=".65" step=".001"></div>
+</div>
+<div class="block">
+<div class="title"><h2>图示</h2><small id="originNote">原磁场线与剖面受力</small></div>
+<div class="checks">
+<label class="check" style="--t:var(--field)"><input id="original" type="checkbox">原磁场 <var> B<sub>原</sub></var></label>
+<label class="check" style="--t:var(--ind)"><input id="induced" type="checkbox">感应磁场 <var>B<sub>感</sub></var></label>
+<label class="check" style="--t:var(--cur)"><input id="current" type="checkbox">感应电流 <var>I</var></label>
+<label class="check" style="--t:var(--force)"><input id="force" type="checkbox">安培力 <var>F</var></label>
+<label class="check"><input id="guide" type="checkbox">平衡位置</label>
+<label class="check"><input id="grid" type="checkbox">地面网格</label>
+<label class="check"><input id="fieldlines" type="checkbox" checked>磁感线</label><label class="check"><input id="localforces" type="checkbox" checked>电流元受力</label><label class="check"><input id="transparent" type="checkbox">磁铁透明</label></div></div>
+<div class="block">
+<details id="tune" open><summary>回路与阻尼</summary>
+<div class="slider"><label for="resistance" class="num"><span>回路电阻 <var>R</var></span><output id="oresistance"></output></label><input type="range" id="resistance" min=".00039" max=".001" step=".00001"></div>
+<div class="slider"><label for="damping" class="num"><span>机械阻尼系数 <var>γ</var></span><output id="odamping"></output></label><input type="range" id="damping" min="0" max="15" step=".5"></div>
+<p class="muted">机械阻尼与感应电流产生的电磁阻尼分别计算。断开铝环，仍可观察外磁通量和感应电动势。</p>
+</details></div>
+</aside>
+</main>
+<dialog id="model">
+<div class="head"><h2>模型与方程</h2><button id="close">返回实验</button></div>
+<div class="content">
+<p>打开此页时，实验时间暂停。以下读数对应同一时刻。</p>
+<div id="extra"></div>
+<h3>1　怎样判断正负</h3>
+<p>以磁铁指向平衡位置为 <var>+x</var>，竖直向上为 <var>+z</var>。铝环正法线沿 <var>+x</var>。从磁铁一侧看向铝环，正电流为顺时针，感应磁场指向纸内。侧剖面中 ⊙ 表示向外，⊗ 表示向里。为便于辨认，磁场与力的箭头平移到环心附近，箭头尖端表示方向。</p>
+<p>铝环从静止开始，磁铁靠近时，穿过环的外磁通量的绝对值增大，闭合环受排斥。远离时反之。换极会反转磁通量和电流的符号，安培力方向不随之反转。若铝环已有速度，须考虑相对运动与自感。</p>
+<h3>2　磁通量怎样决定电流</h3>
+<p>令磁铁中心坐标为 −<var>d</var>，环心的水平位移为 <var>x</var>，上升高度为 <var>h</var>，轴向间距 <var>s</var> = <var>d</var> + <var>x</var>。<var>Φ</var> 只计外磁场，<var>G</var> 和 <var>H</var> 为它在两个方向的变化率。</p>
+<div class="math">Φ = ∫<sub>环面</sub> B<sub>x</sub> dS = ∮ <b>A</b> · d<b>l</b><br>G = ∂Φ/∂s　　H = ∂Φ/∂h<br>ε = −dΦ/dt = −G (ḋ + ẋ) − H ḣ<br>L dI/dt + RI = ε　（闭合环）</div>
+<p>从磁铁运动到铝环摆动，两者都能改变磁通量。磁铁停住后，摆动仍可感生电流。若两者均静止，原有电流按时间常数 <var>L/R</var> 衰减。断开环时取 <var>I</var> = 0，电动势按跨断口闭合的假想回路计算，忽略局部涡流与电容。</p>
+<h3>3　什么力使铝环摆动</h3>
+<p>约束环面始终竖直，悬线长 <var>ℓ</var>，摆角向 <var>+x</var> 为正。只考虑平动与摆动，忽略铝环的翻转和扭转。安培力由同一磁通量的空间导数得到。</p>
+<div class="math">x = ℓ sin θ　　h = ℓ (1 − cos θ)<br>F<sub>x</sub> = I G　　F<sub>z</sub> = I H<br>mℓ² θ̈ = ℓ (F<sub>x</sub> cos θ + F<sub>z</sub> sin θ) − mgℓ sin θ − mℓ² γ θ̇</div>
+<p>磁铁由外力控制。参数固定、回路状态不变时，摆的机械能与回路磁能之和满足下式。磁铁不动时，系统不会无故获得能量。</p>
+<div class="math">E = ½ mℓ² θ̇² + mgℓ (1 − cos θ) + ½ LI²<br>dE/dt = −F<sub>x</sub> ḋ − RI² − mℓ² γ θ̇²</div>
+<h3>4　几何和数值近似</h3>
+<p>均匀磁化长方体尺寸为 25 cm × 8 cm × 8 cm，μ₀<var>M</var> = 1.2 T。用四侧面的等效面电流求矢势，沿磁体长轴解析积分，横向用高斯求积，沿铝环作周期求积。磁通量和力的导数使用相同积分节点。电流与角速度采用耦合中点法，最大子步为 0.40 ms。</p>
+<p>圆环半径 11 cm，圆截面线材半径 4 mm，质量约 93.8 g，悬线长 24 cm，薄圆环的自感估计值为 0.504 μH。默认回路电阻 0.39 mΩ，增大电阻用于模拟附加串联电阻。取 <var>g</var> = 9.81 m/s²。参数为教学估计值，未按具体实物标定。</p>
+<p>磁铁的移动、悬线和环心位移按同一几何比例绘制。彩色箭头及点叉用于辨认方向，箭长按各自量级非线性缩放。新增磁感线用四阶龙格库塔积分，剖面局部安培力由 I dl × B 计算（箭长以单位弧长受力非线性缩放）；其余视图的磁场箭头显示轴向分量，安培力显示合力，正视环面时以点叉表示其轴向分量。数值按显示精度舍入。更换实验情景从静止重做，切换开闭时保留机械运动，忽略开断瞬态。</p>
+</div></dialog>
+<script>
+/* Small, dependency-free client for a single lesson in a sandboxed iframe. */
+(function () {
+  'use strict';
+  const record = value => value !== null && typeof value === 'object'
+    && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+  const keys = (value, names) => record(value)
+    && Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
+  const empty = value => keys(value, []);
+  const protocol = 'gewu-courseware';
+
+  function parentOriginAllowed(origin) {
+    // A sandboxed child has an opaque security origin. Its URL still identifies
+    // the verified Blob's creator on HTTP(S) and on the registered app scheme.
+    const address = location.protocol === 'blob:' ? location.pathname : location.href;
+    if (address.startsWith('null/')) return ['null', 'file://', 'app://gewu'].includes(origin);
+    let url;
+    try { url = new URL(address); } catch (_) { return false; }
+    if (url.protocol === 'file:') return origin === 'null' || origin === 'file://';
+    if (url.protocol === 'app:') return url.host === 'gewu' && origin === 'app://gewu';
+    return ['http:', 'https:'].includes(url.protocol) && origin === url.origin;
+  }
+
+  function attach(lesson) {
+    let port, instanceId, lastState;
+    let initialized = false;
+    let revision = 0;
+    function reply(type, payload, requestId, background) {
+      const message = { version: 1, type, instanceId, revision, payload };
+      if (requestId !== undefined) message.requestId = requestId;
+      if (background !== undefined) message.background = background;
+      if ((type === 'ack' || type === 'params.changed') && lesson.readouts) message.readouts = lesson.readouts();
+      port.postMessage(message);
+    }
+    function publish(type, requestId) {
+      const state = lesson.getState();
+      if (!lesson.validState(state)) throw new Error('Invalid lesson state');
+      const background = lesson.getBackground?.();
+      const serialized = JSON.stringify([state, background]);
+      if (type === 'params.changed' && serialized === lastState) return;
+      lastState = serialized;
+      revision++;
+      reply(type, state, requestId, background);
+    }
+    function receive(event) {
+      const msg = event.data;
+      if (!keys(msg, ['version', 'type', 'instanceId', 'payload', 'requestId'])
+          || msg.version !== 1 || msg.instanceId !== instanceId) return;
+      const { requestId, payload, type } = msg;
+      if (!(typeof requestId === 'string' && requestId.length > 0 && requestId.length <= 128)
+          && !(Number.isSafeInteger(requestId) && requestId > 0)) return;
+      try {
+        if (type === 'init' && !initialized && lesson.validState(payload)) {
+          lesson.restore(payload);
+          initialized = true;
+        } else if (!initialized) {
+          throw new Error();
+        } else if (type === 'state.restore' && lesson.validState(payload)) {
+          lesson.restore(payload);
+        } else if (type === 'params.set' && lesson.validParams(payload, true)) {
+          lesson.setParams(payload);
+        } else if (type === 'viewport.native' && typeof payload === 'boolean' && lesson.setNative) {
+          lesson.setNative(payload);
+        } else if (type === 'viewport.background' && ['white', 'black'].includes(payload) && lesson.setBackground) {
+          lesson.setBackground(payload);
+        } else if (['reset', 'play', 'pause'].includes(type) && empty(payload) && typeof lesson[type] === 'function') {
+          lesson[type]();
+        } else if (type !== 'state.get' || !empty(payload)) {
+          throw new Error();
+        }
+        publish('ack', requestId);
+      } catch (_) {
+        reply('error', { code: 'invalid-command' }, requestId);
+      }
+    }
+    function connect(event) {
+      const msg = event.data;
+      if (port || event.source !== parent || !parentOriginAllowed(event.origin)
+          || !keys(msg, ['protocol', 'version', 'type', 'instanceId'])
+          || msg.protocol !== protocol || msg.version !== 1 || msg.type !== 'connect'
+          || typeof msg.instanceId !== 'string' || !/^[a-f0-9]{32}$/.test(msg.instanceId)
+          || event.ports.length !== 1) return;
+      instanceId = msg.instanceId;
+      port = event.ports[0];
+      window.removeEventListener('message', connect);
+      port.onmessage = receive;
+      reply('ready', {});
+    }
+    if (parent !== window) {
+      window.addEventListener('message', connect);
+      // Discovery contains no lesson data. All subsequent traffic uses the port.
+      parent.postMessage({ protocol, version: 1, type: 'hello' }, '*');
+    }
+    return function changed() {
+      if (initialized) publish('params.changed');
+    };
+  }
+  window.GewuCourseware = Object.freeze({ attach, record, keys });
+})();
+  </script>
+<script>'use strict';
+// SI units throughout. +x from the magnet to the undisturbed ring, +z up.
+// The suspension constrains the loop to remain parallel to the yz plane.
+const pi=Math.PI,tau=2*pi,mu0=4*pi*1e-7,grav=9.81;
+const a=.110, wire=.004, ell=.240, half=.125, side=.040, Br=1.2;
+const mass=2700*tau*a*pi*wire*wire, L=mu0*a*(Math.log(8*a/wire)-1.75), J=mass*ell*ell;
+const dmin=.150,dmax=.650, maxStep=.00040;
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+const defaults={pole:1,direction:-1,speed:.22,position:.34,resistance:.00039,closed:true,original:true,induced:true,current:true,
+  force:true,grid:true,guide:true,damping:6,rate:.5};
+let p={...defaults};
+// A rectangular magnet, uniformly magnetized along +x, has K=M x n
+// on the four side faces. Evaluate the Neumann integral for unit polarity.
+// x' is integrated analytically, y-reflection halves the filament quadrature.
+// dy*dy'+dz*dz' is the signed dot product of the two directed line elements.
+const quad=(()=>{
+  const pts=[],xi=[.1834346424956498,.525532409916329,.7966664774136267,.9602898564975363],
+        wi=[.362683783378362,.3137066458778873,.2223810344533745,.1012285362903763],N=24;
+  for(let i=0;i<N;i++){
+    const t=pi*((i+.5)/N-.5),y=a*Math.cos(t),z=a*Math.sin(t);
+    for(let k=0;k<4;k++)for(let sign of [-1,1]){
+      const u=side*xi[k]*sign,co=Br/(4*pi)*2*pi/N*side*wi[k];
+      for(const [Y,Z,dot] of [[side,u,y],[-side,u,-y],[u,side,z],[u,-side,-z]])
+        pts.push((y-Y)**2,z-Z,co*dot);
+    }
+  }
+  return new Float64Array(pts);
+})();
+// s = x_ring - x_magnet, h = z_ring - z_magnet.
+// G and H are analytic derivatives of the same flux integral.
+function coupling(s,h,wantFlux=false){
+  let phi=0,G=0,H=0;
+  const up=s+half,um=s-half,qp=up*up,qm=um*um;
+  for(let k=0;k<quad.length;k+=3){
+    const dz=quad[k+1]+h,D2=quad[k]+dz*dz,w=quad[k+2];
+    const rp=Math.sqrt(qp+D2),rm=Math.sqrt(qm+D2);
+    G+=w*(1/rp-1/rm);
+    H+=w*dz/D2*(um/rm-up/rp);
+    if(wantFlux)phi+=w*Math.log((up+rp)/(um+rm));
+  }
+  return {phi,G,H:Math.abs(h)<1e-13?0:H};
+}
+// The same prism's axial B at y=0 from the solid angles of its ends.
+// atan2 gives the continuous B (including the internal magnetization term).
+function centerB(s,h){
+  const end=u=>[side-h,side+h].reduce((r,b)=>r+2*Math.atan2(side*b,u*Math.sqrt(u*u+side*side+b*b)),0);
+  return Br/(4*pi)*(end(s-half)-end(s+half));
+}
+let theta=0,omega=0,amp=0,clock=0,vd=0,playing=false,frozen=false,goal=null;
+let work=0,heat=0,loss=0;
+function energy(){return .5*J*omega*omega+mass*grav*ell*2*Math.sin(theta/2)**2+.5*L*amp*amp}
+function clearMotion(){
+  theta=omega=amp=clock=vd=work=heat=loss=0;
+  playing=frozen=false;goal=null;
+}
+function sample(){
+  const x=ell*Math.sin(theta),h=ell*(1-Math.cos(theta)),s=p.position+x;
+  const q=coupling(s,h,true), G=p.pole*q.G,H=p.pole*q.H;
+  const vx=ell*omega*Math.cos(theta),vz=ell*omega*Math.sin(theta);
+  const emf=-(G*(vd+vx)+H*vz);
+  const fx=G*amp,fz=H*amp;
+  return {s,x,h,vx,vz,phi:p.pole*q.phi,G,H,emf,I:amp,fx,fz,bx:p.pole*centerB(s,h),bi:mu0*amp/(2*a),angle:theta,time:clock};
+}
+// Coupled implicit midpoint update for the stiff RL loop and viscous pendulum.
+// The mechanical and electrical equations share exactly the same K = dPhi/dθ.
+// dE/dt = -Fx*d' - R*I² - J*gamma*omega² . No assigned 'push' or 'pull'.
+function step(dt,u){
+  const mid=theta+.5*omega*dt,sn=Math.sin(mid),cs=Math.cos(mid);
+  const q=coupling(p.position+.5*u*dt+ell*sn,ell*(1-cs));
+  const G=p.pole*q.G,K=p.pole*ell*(q.G*cs+q.H*sn);
+  const A=2*L/dt+p.resistance,C=J*(2/dt+p.damping);
+  const U=2*L/dt*amp-G*u,V=J*(2*omega/dt-grav/ell*sn);
+  const im=p.closed?(C*U-K*V)/(A*C+K*K):0;
+  const om=(V+K*im)/C;
+  theta+=om*dt;omega=2*om-omega;amp=p.closed?2*im-amp:0;
+  p.position+=u*dt;
+  work-=im*G*u*dt;heat+=im*im*p.resistance*dt;loss+=J*p.damping*om*om*dt;
+  clock+=dt;
+}
+function motion(){
+  if(goal!==null)return Math.sign(goal-p.position)*Math.min(.75,Math.abs(goal-p.position)/.018);
+  if(!playing)return 0;
+  return p.direction*p.speed;
+}
+function advance(dt){
+  // Position changes, including slider and pointer moves, always use a finite
+  // velocity and traverse the full interval in substeps. Split at endpoints.
+  while(dt>1e-12){
+    let h=Math.min(maxStep,dt),u=motion();
+    const target=goal!==null?goal:(u<0?dmin:dmax);
+    if(u!==0){
+      const remaining=(target-p.position)/u;
+      if(remaining<=h+1e-13){
+        if(remaining>1e-12){step(remaining,u);dt-=remaining}
+        p.position=target;playing=false;goal=null;vd=0;continue;
+      }
+    }
+    if(goal!==null&&Math.abs(goal-p.position)<1e-9){goal=null;u=0}
+    if(p.closed||omega||theta||amp)step(h,u);
+    else{p.position+=u*h;clock+=h}
+    dt-=h;
+  }
+  vd=motion()
+}
+
+const $=id=>document.getElementById(id),canvas=$('c'),ctx=canvas.getContext('2d');
+const initialView={yaw:.41,pitch:.155,zoom:1,mode:'3d'};
+const initialBackground=document.documentElement.dataset.stageBackground;
+let view={...initialView},bg=initialBackground,W=0,H=0,scale=0,center,R,U,N,dist,ink,muted,magHit=[],scene;
+const dot=(v,u)=>v[0]*u[0]+v[1]*u[1]+v[2]*u[2];
+const add=(v,u)=>[v[0]+u[0],v[1]+u[1],v[2]+u[2]];
+const sub=(v,u)=>[v[0]-u[0],v[1]-u[1],v[2]-u[2]];
+const times=(v,s)=>[v[0]*s,v[1]*s,v[2]*s];
+const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+const unit=v=>times(v,1/(Math.hypot(...v)||1));
+function P(pt){
+  let v=sub(pt,center),depth=dot(v,N),k=dist?dist/(dist-depth):1;
+  return [W*.5+scale*k*dot(v,R),H*.5-scale*k*dot(v,U),depth,k]
+}
+function camera(m){
+  const end=view.mode==='end',sideView=view.mode==='side',flat=end||sideView;
+  const yaw=flat?(end?-pi/2:0):view.yaw,pitch=flat?0:view.pitch;
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),ce=Math.cos(pitch),se=Math.sin(pitch);
+  R=[ca,sa,0];U=[-sa*se,ca*se,ce];N=[sa*ce,-ca*ce,se];
+  dist=flat?0:2.55;
+  const over=Math.max(0,p.position-.415);
+  center=end?[0,0,.065]:[-.193-over*.47,0,.11];
+  const spanX=end?.40:.82+over,spanZ=end?.433:(sideView?.592:.635);
+  let base=Math.min((W-12)/spanX,(H-7)/spanZ);
+  if(!flat){
+    let bx=0,by=0;
+    for(const x of [-p.position-half,-p.position+half,0])for(const y of [-side,side])for(const z of [-side,side]){
+      const v=sub([x,y,z],center),k=dist/(dist-dot(v,N));
+      bx=Math.max(bx,Math.abs(dot(v,R)*k));by=Math.max(by,Math.abs(dot(v,U)*k))
+    }
+    for(const pt of [[-.075,0,.375],[.075,0,.375],[0,a,-a],[0,-a,-a],[.10,0,0]]){
+      let v=sub(pt,center),k=dist/(dist-dot(v,N));
+      bx=Math.max(bx,Math.abs(dot(v,R)*k));by=Math.max(by,Math.abs(dot(v,U)*k))
+    }
+    base=Math.min(base,(W-12)/(2.14*bx),(H-9)/(2.12*by));
+  }
+  scale=Math.max(1,base)*view.zoom;
+}
+function trace(pts,stroke,width=1,fill=null,loop=false){
+  ctx.beginPath();
+  for(let i=0;i<pts.length;i++)i?ctx.lineTo(pts[i][0],pts[i][1]):ctx.moveTo(pts[i][0],pts[i][1]);
+  if(loop)ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke&&width>0){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function line(pts,col,w=1){trace(pts.map(P),col,w)}
+function disk(x,y,r,fill,stroke=null,width=1){
+  ctx.beginPath();ctx.arc(x,y,r,0,tau);if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function textAt(pt,str,col,size,style='',align='center',outline=false){
+  ctx.font=style+' '+size+'px '+(style.includes('italic')?'"Times New Roman",serif':'"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif');
+  ctx.textAlign=align;ctx.textBaseline='middle';
+  if(outline){ctx.strokeStyle=bg==='white'?'#ffffffeb':'#000000ed';ctx.lineWidth=4;ctx.strokeText(str,pt[0],pt[1])}
+  ctx.fillStyle=col;ctx.fillText(str,pt[0],pt[1]);
+}
+function symbol(x,y,name,col,fs){
+  ctx.save();
+  const subscript=name.slice(1);
+  textAt([x-(subscript?fs*.28:0),y],name[0],col,fs,'bold italic','center',true);
+  if(subscript)textAt([x+fs*.36,y+fs*.24],subscript,col,fs*.62,'600','center',true);
+  ctx.restore();
+}
+function gradient(A,B,colors){
+  let grad=ctx.createLinearGradient(A[0],A[1],B[0],B[1]);
+  colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
+  return grad;
+}
+function ground(){
+  if(!p.grid||view.mode!=='3d')return;
+  const dark=bg==='black';
+  const gridStroke=dark?'#414141':'#dedede';
+  const axisStroke=dark?'#737373':'#bcbcbc';
+  const gridWidth=1.6;
+  ctx.save();
+  for(let i=-8;i<=8;i++){
+    const y=i*.071;
+    line([[-.93,y,-.152],[.49,y,-.152]],i?gridStroke:axisStroke,gridWidth);
+  }
+  for(let i=-13;i<=7;i++){
+    const x=i*.071;
+    line([[x,-.568,-.152],[x,.568,-.152]],i?gridStroke:axisStroke,gridWidth);
+  }
+  ctx.restore();
+}
+function block(x0,x1,y0,y1,z0,z1,kind,letter=''){
+  const pts=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const faces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+  const normals=[[0,0,-1],[0,0,1],[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]];
+  let best=-1,stamp=null;
+  const tones=kind==='N'?[['#922432','#bf293c'],['#ff9993','#fa6768'],['#fa5456','#e53746','#d52a3d'],['#bb1e32','#961829']]:
+    kind==='S'?[['#074170','#09558d'],['#80bff2','#549ed7'],['#148bd3','#0874ba','#0366ac'],['#07588c','#084875']]:
+    [['#546272','#7a8a99'],['#e9f0f6','#beccd8'],['#f6fafd','#e3ebf0','#abbac7','#728599'],['#869aaa','#60788c']];
+  let hit=[];
+  faces.forEach((face,i)=>{
+    const u=face.map(k=>pts[k]),mid=times(u.reduce(add,[0,0,0]),.25);
+    const toward=dist?unit(sub(add(center,times(N,dist)),mid)):N;
+    const visible=dot(toward,normals[i]);
+    if(visible<=.0001)return;
+    let proj=u.map(P),colors=tones[i<2?i:i===3||i===5?3:2];
+    const fill=gradient(proj[3],proj[0],colors);
+    trace(proj,fill,.68,fill,true);trace(proj,'#ffffff47',.65,null,true);
+    hit.push(proj);
+    if(letter&&visible>best){best=visible;stamp={mid,idx:i,proj}}
+  });
+  if(stamp&&best>.28){
+    const {mid,idx,proj}=stamp;
+    if(idx===2||idx===4||idx===0||idx===1||best>.83){
+      const v=P(mid),len=Math.hypot(proj[0][0]-proj[1][0],proj[0][1]-proj[1][1]);
+      let fs=Math.max(10,Math.min(len*.62,scale*v[3]*.045));
+      ctx.save();ctx.translate(v[0],v[1]);
+      let ang=Math.atan2(proj[1][1]-proj[0][1],proj[1][0]-proj[0][0]);
+      if(ang>pi/2)ang-=pi;if(ang< -pi/2)ang+=pi;
+      if(idx===3||idx===5||idx===0)ang=0;
+      ctx.rotate(ang);textAt([0,-.02*fs],letter,'white',fs,'700');ctx.restore()
+    }
+  }
+  return hit;
+}
+function magnet(){
+ ctx.save();if($('transparent').checked)ctx.globalAlpha=.22;
+  const mx=-p.position,left=p.pole>0?'S':'N',right=left==='N'?'S':'N';
+  const chunks=[[mx-half,mx,left],[mx,mx+half,right]];
+  if(N[0]<0)chunks.reverse();
+  for(const [x0,x1,letter] of chunks)magHit.push(...block(x0,x1,-side,side,-side,side,letter,letter));ctx.restore();
+}
+function support(m){
+  const top=ell+a+wire,hook=[0,0,top],tip=[m.x,0,m.h+a+wire];
+  if(p.guide&&view.mode!=='end'){
+    ctx.save();ctx.setLineDash([5,5]);
+    line([hook,[0,0,-a-.011]],bg==='black'?'#82a0b0ad':'#899eae9c',1.15);
+    ctx.restore();
+    if(Math.abs(theta)>.006){
+      const arc=[];
+      for(let i=0;i<=16;i++)arc.push([.101*Math.sin(theta*i/16),0,top-.101*Math.cos(theta*i/16)]);
+      line(arc,bg==='black'?'#67dcd3':'#17897c',2);
+    }
+  }
+  line([hook,tip],ink,clamp(scale*.00245,1.5,4.5));
+  if(view.mode!=='end'){
+    block(-.075,.075,-.024,.024,top,top+.021,'mount');
+    let v=P(hook);disk(v[0],v[1],clamp(.004*scale,2.2,6),'#526579',bg==='white'?'#8394a4':'#becbd3',.8)
+  }
+}
+function ringPoint(m,t,r=a){return [m.x,r*Math.cos(t),m.h+r*Math.sin(t)]}
+function torusPoint(m,t,u){return add(ringPoint(m,t,a+wire*Math.cos(u)),[wire*Math.sin(u),0,0])}
+function torus(m){
+  const parts=[],count=108,sides=14,gap=p.closed?0:.145,start=-pi/2+gap,range=tau-2*gap;
+  const light=unit([-.28,-.55,.85]),eye=dist?unit(sub(add(center,times(N,dist)),[m.x,0,m.h])):N;
+  const halfway=unit(add(light,eye));
+  const rings=[];
+  for(let j=0;j<=count;j++){
+    const row=[];for(let k=0;k<sides;k++)row.push(P(torusPoint(m,start+range*j/count,tau*k/sides)));
+    rings.push(row);
+  }
+  for(let j=0;j<count;j++){
+    const t=start+range*(j+.5)/count,ct=Math.cos(t),st=Math.sin(t);
+    for(let k=0;k<sides;k++){
+      const u=tau*(k+.5)/sides,cu=Math.cos(u);
+      const norm=[Math.sin(u),cu*ct,cu*st];
+      const look=dot(norm,eye);
+      if(look<-.13)continue;
+      const k2=(k+1)%sides,pts=[rings[j][k],rings[j+1][k],rings[j+1][k2],rings[j][k2]];
+      const hl=Math.pow(Math.max(0,dot(norm,halfway)),20);
+      const lum=clamp(.24+.23*look+.37*dot(norm,light)+.37*hl+.14*Math.cos(3*u+.4),.04,1);
+      const color='rgb('+Math.round(137+118*lum)+','+Math.round(90+139*lum)+','+Math.round(20+127*lum)+')';
+      parts.push({pts,color,z:pts[0][2]+pts[2][2]})
+    }
+  }
+  parts.sort((x,y)=>x.z-y.z);
+  for(const f of parts)trace(f.pts,f.color,.78,f.color,true);
+  if(gap)for(const row of [rings[0],rings[count]])trace(row,'#98661d',.65,'#e7bf71',true);
+}
+function dotCross(x,y,r,sign,col,fill){
+  disk(x,y,r,fill,col,1.65);
+  if(sign>0)disk(x,y,r*.34,col);
+  else if(sign<0){
+    const b=r*.5;for(const k of [-1,1])trace([[x-b,y-k*b],[x+b,y+k*b]],col,1.8)
+  }
+}
+function cut(m){
+  // xz section: observer along +y, +I at top flows along -y (toward viewer).
+  for(const sign of [1,-1]){
+    if(sign<0&&!p.closed)continue;
+    const v=P([m.x,0,m.h+sign*a]),r=clamp(scale*wire,3.2,14);
+    if(p.current&&p.closed&&Math.abs(m.I)>=.0005)dotCross(v[0],v[1],Math.max(r,8),sign*Math.sign(m.I),scene.cur,bg==='black'?'#14332c':'#effcf7');
+    else disk(v[0],v[1],r,'#e5b75a','#976119',1.25)
+  }
+}
+function vector(A,B,color,width,headLen,headRad){
+  const V=sub(B,A),len=Math.hypot(...V);
+  if(len<1e-8)return;
+  const u=times(V,1/len),F=unit(cross(u,Math.abs(u[2])>.8?[0,1,0]:[0,0,1])),T=cross(u,F);
+  const h=Math.min(headLen,len*.38),r=Math.min(headRad,h*.49),base=sub(B,times(u,h));
+  const edge=[];
+  for(let i=0;i<12;i++)edge.push(P(add(base,add(times(F,r*Math.cos(tau*i/12)),times(T,r*Math.sin(tau*i/12))))));
+  const b=P(B);
+  line([A,add(base,times(u,h*.13))],color,width);
+  for(let i=0;i<edge.length;i++)trace([b,edge[i],edge[(i+1)%edge.length]],color,.55,color,true);
+}
+function ringCurrent(m){
+  if(!p.current||Math.abs(m.I)<.0005||!p.closed||view.mode==='side')return;
+  const sign=Math.sign(m.I),ts=[.84,pi-.84,pi+.84,tau-.84];
+  const size=clamp(scale*.021,11,24);
+  for(const t of ts){
+    const cen=ringPoint(m,t),tan=[0,-Math.sin(t)*sign,Math.cos(t)*sign];
+    const v=P(cen),q=P(add(cen,times(tan,.02)));
+    const planar=Math.hypot(q[0]-v[0],q[1]-v[1])/(.02*scale);
+    if(planar<.28)continue;
+    const l=Math.min(.047,size*1.78/scale);
+    const A=add(cen,times(tan,-l*.45)),B=add(cen,times(tan,l*.55));
+    vector(A,B,scene.cur,clamp(size*.21,2.5,4.5),size/scale,.46*size/scale);
+  }
+}
+function annotations(m){
+  const end=view.mode==='end',base=clamp(scale*.020,14,20);
+  let all=[];
+  if(p.original)all.push(['B原',m.bx,0,scene.orig,.052,.018]);
+  if(p.induced&&Math.abs(m.I)>=.0005)all.push(['B感',m.bi,0,scene.ind,-.052,.000018]);
+  if(p.force&&Math.abs(m.fx)>=.000005)all.push(['F安',m.fx,m.fz,scene.force,0,.065]);
+  const endSize=clamp(scale*.009,5,12);
+  for(const [name,value,zval,col,off,ref] of all){
+    if(!value&&!zval)continue;
+    const o=[m.x,0,m.h+off];
+    const aligned=Math.abs(dot(unit([value,0,zval]),N))>.96;
+    if(end||aligned){
+      const v=P(o),r=endSize;
+      dotCross(v[0],v[1],r,Math.sign(value*N[0]),col,bg==='black'?'#000':'#fff');
+      symbol(v[0]+r+base,v[1],name,col,base);
+      continue;
+    }
+    const len=.128*Math.sqrt(Math.abs(value)/(ref+Math.abs(value)));
+    if(len*scale<3)continue;
+    const dir=unit([value,0,zval]);
+    // Keep the arrow on the clear side of the ring, preserving its vector.
+    const right=add(o,times(dir,Math.sign(value)*len)),pt=P(right),src=P(o);
+    const tail=value<0?right:o,tip=value<0?o:right;
+    vector(tail,tip,col,clamp(scale*.0034,2.2,4.3),clamp(14/scale,.012,.026),clamp(5.8/scale,.0045,.010));
+    const dx=pt[0]-src[0],dy=pt[1]-src[1],len2=Math.hypot(dx,dy)||1;
+    if(len2>4)symbol(pt[0]+dx/len2*(base*.98+2),pt[1]+dy/len2*(base*.98+2),name,col,base)
+  }
+}
+
+// Rectangular magnet field from its four equivalent surface-current sheets.
+// Integrate x analytically, transverse coordinate by 8-point Gauss quadrature.
+const gx=[.1834346424956498,.525532409916329,.7966664774136267,.9602898564975363],gw=[.362683783378362,.3137066458778873,.2223810344533745,.1012285362903763];
+function prismB(r){
+ const [x,y,z]=r;let B=[0,0,0];
+ for(let k=0;k<4;k++)for(const sign of [-1,1]){
+ const u=side*gx[k]*sign,w=Br/(4*pi)*side*gw[k];
+ for(const [Y,Z,ky,kz] of [[side,u,0,1],[-side,u,0,-1],[u,side,-1,0],[u,-side,1,0]]){
+ const dy=y-Y,dz=z-Z,D=Math.max(1e-12,dy*dy+dz*dz),lo=x-half,hi=x+half,rl=Math.sqrt(lo*lo+D),rh=Math.sqrt(hi*hi+D),j=(hi/rh-lo/rl)/D,kx=1/rl-1/rh;
+ B[0]+=w*(ky*dz-kz*dy)*j;B[1]+=w*kz*kx;B[2]-=w*ky*kx;
+ }}return B;
+}
+// Exact axial integral of K cross r: integral x/r^3 = 1/r_lo - 1/r_hi.
+function rk4(r,h){const f=q=>unit(prismB(q)),k1=f(r),k2=f(add(r,times(k1,h/2))),k3=f(add(r,times(k2,h/2))),k4=f(add(r,times(k3,h)));return add(r,times(add(add(k1,times(k2,2)),add(times(k3,2),k4)),h/6))}
+let fieldCache=null;
+function buildField(){let paths=[];for(const radius of [.018,.033])for(let j=0;j<8;j++){
+ const t=j*tau/8;let seed=[half+.004,radius*Math.cos(t),radius*Math.sin(t)],path=[seed],r=seed;
+ for(let i=0;i<1600;i++){r=rk4(r,.003);if(!r.every(Number.isFinite)||Math.hypot(...r)>1.25)break;path.push(r);if(i>80&&Math.hypot(...sub(r,seed))<.004){path.push(seed);break}}
+ paths.push(path);
+ }return paths;}
+function fieldLines(){if(!$('fieldlines').checked||!p.original||view.mode==='end')return;if(!fieldCache)fieldCache=buildField();let paths=fieldCache;if(view.mode==='side')paths=paths.filter((_,i)=>i%4===2||i%4===0).filter((_,i)=>i%2===1); // xz plane only
+ // Explicitly choose azimuths pi/2 and 3pi/2 in section.
+ if(view.mode==='side')paths=fieldCache.filter((_,i)=>i%8===2||i%8===6);
+ ctx.save();ctx.globalAlpha=.52;for(const path of paths){let pts=path.map(r=>add(r,[-p.position,0,0]));line(pts,scene.orig,1.15);for(let j=30;j<pts.length-1;j+=110){const r=pts[j],v=unit(sub(pts[j+1],pts[j]));vector(add(r,times(v,-.009*p.pole)),add(r,times(v,.009*p.pole)),scene.orig,1.1,.009,.0035)}}
+ line([[-p.position-.85,0,0],[-p.position+.85,0,0]],scene.orig,1.1);for(const x of [-.65,-.2,.2,.65]){let r=[x-p.position,0,0];vector(r,add(r,[p.pole*.025,0,0]),scene.orig,1.2,.012,.004)}ctx.restore();}
+function localForces(m){if(view.mode!=='side'||!$('localforces').checked)return;for(const sign of [1,-1]){if(sign<0&&!p.closed)continue;const r=[m.x,0,m.h+sign*a],B=times(prismB(add(r,[p.position,0,0])),p.pole),F=times(cross([0,-sign,0],B),m.I);for(const [v,col,name,ref,enabled] of [[B,scene.orig,'B',.035,p.original],[F,scene.force,'dF',.12,p.force&&p.closed]]){let mag=Math.hypot(...v);if(!enabled||mag<1e-8)continue;const end=add(r,times(unit(v),.115*Math.sqrt(mag/(ref+mag))));vector(r,end,col,2.4,.015,.006);let q=P(end);textAt([q[0]+9,q[1]-10],name,col,14,'italic','left',true);if(name==='dF'){ctx.save();ctx.setLineDash([4,4]);line([r,[end[0],r[1],r[2]],end],col,1);ctx.restore()}}}}
+
+function draw(m){
+  const dpr=Math.min(2,window.devicePixelRatio||1),r=canvas.getBoundingClientRect();W=r.width;H=r.height;
+  if(!W||!H)return;
+  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  let black=bg==='black';
+  scene=black?{orig:'#63bdff',ind:'#ff9967',cur:'#20e3aa',force:'#d2a0ff'}:{orig:'#1672c4',ind:'#d95620',cur:'#008667',force:'#8c42c0'};
+  ink=black?'#dce7ed':'#28343e';muted=black?'#a9bdcf':'#5f758b';
+  camera(m);magHit=[];ground();fieldLines();
+  const drawRing=()=>{support(m);view.mode==='side'?cut(m):torus(m);ringCurrent(m)};
+  if(view.mode==='end')drawRing();
+  else if(N[0]<-.03){drawRing();magnet()}
+  else{magnet();drawRing()}
+  if(view.mode==='side'&&$('localforces').checked){localForces(m); }else annotations(m);
+  if(view.mode==='end'&&p.current&&Math.abs(m.I)>=.0005){
+    const pt=P([m.x,0,m.h+a+.027]);symbol(pt[0]+.04*scale,pt[1],'I',scene.cur,clamp(.024*scale,15,22))
+  }
+}
+
+const {keys,attach,record}=GewuCourseware;
+const bools=['closed','original','induced','current','force','guide','grid'];
+const bounds={speed:[.02,.3],position:[dmin,dmax],resistance:[.00005,.001],damping:[0,15]};
+const choices={pole:[-1,1],direction:[-1,0,1],rate:[.1,.25,.5,1,2]};
+const oldKeys=['pole','direction','speed','position','resistance','closed','original','induced','current'];
+const views=['3d','side','end'];
+let raf=0,lastT=0,lastSent=0,notice=false,activeCase='',destroyed=false;
+function setText(id,s){const el=$(id);if(el.textContent!==s)el.textContent=s}
+function pressed(el,yes){if(el.getAttribute('aria-pressed')!==String(!!yes))el.setAttribute('aria-pressed',String(!!yes))}
+function num(x,n=2,positive=false){
+  if(Math.abs(x)<.5*10**(-n))x=0;
+  return (positive&&x>0?'+':'')+x.toFixed(n).replace('-','−')
+}
+function extra(m){
+  const entries=[['轴向间距 s',num(m.s*100,3)+' cm'],['水平位移 x',num(m.x*1000,3)+' mm'],
+    ['铝环水平速度',num(m.vx*100,3)+' cm/s'],['磁铁水平速度',num(-vd*100,3)+' cm/s'],
+    ['原磁场 Bₓ',num(m.bx*1e3,4)+' mT'],['感应磁场 Bₓ',num(m.bi*1e6,3)+' μT'],
+    ['安培力 Fₓ',num(m.fx*1e3,3)+' mN'],['安培力 Fz',num(m.fz*1e3,4)+' mN'],
+    ['电流 I',num(m.I,4)+' A'],['时间常数 L/R',p.closed?num(L/p.resistance*1e3,3)+' ms':'断开'],
+    ['外磁通量 Φ',num(m.phi*1e3,5)+' mWb'],['感应电动势 ε',num(m.emf*1e3,5)+' mV']];
+  $('extra').innerHTML=entries.map(([label,v])=>'<div><span>'+label+'</span><b>'+v+'</b></div>').join('')
+}
+function alive(){return playing||goal!==null||Math.abs(omega)>1e-7||Math.abs(theta)>1e-8||Math.abs(amp)>1e-6}
+const playIcon='<svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor" stroke="none"/></svg>';
+const pauseIcon='<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>';
+function update(m){
+  setText('phi',num(m.phi*1000,3));setText('emf',num(m.emf*1000,3));setText('amp',num(m.I,3));
+  setText('fx',num(m.fx*1000,Math.abs(m.fx)>.1?1:2));setText('theta',num(m.angle*180/pi,2));setText('clock',num(clock,2));
+  const moving=Math.abs(vd)>1e-6,stopped=!moving;
+  setText('motionState',moving?(vd<0?'磁铁靠近':'磁铁远离'):'磁铁静止');
+  const magChange=-Math.sign(m.phi)*m.emf;
+  setText('fluxState',Math.abs(magChange)<.5e-6?'外磁通量近似不变':magChange>0?'外磁通量绝对值增大':'外磁通量绝对值减小');
+  setText('flowState',!p.closed?'断环无环流':Math.abs(m.I)<.0005?'环流约为零':(m.I>0?'顺时针':'逆时针')+'（从磁铁看）');
+  setText('forceState',!p.closed?'无安培力':Math.abs(m.fx)<.000005?'安培力约为零':m.fx>0?'铝环受排斥':'铝环受吸引');
+  $('position').value=goal??p.position;setText('oposition',num(p.position*100,1)+' cm');
+  const label=frozen?'继续':alive()?'暂停':clock>0&&activeCase?'再演示':'开始';
+  if($('play').dataset.action!==label){
+    $('play').innerHTML=(label==='暂停'?pauseIcon:playIcon)+label;$('play').dataset.action=label;
+  }
+  pressed($('near'),vd<0);pressed($('far'),vd>0);pressed($('stop'),stopped);
+  $('near').disabled=p.position<=dmin+1e-9&&goal===null&&!playing;
+  $('far').disabled=p.position>=dmax-1e-9&&goal===null&&!playing;
+  for(const el of $('cases').children)pressed(el,el.dataset.key===activeCase);
+}
+function sync(){
+  for(const b of bools)if(b!=='closed')$(b).checked=p[b];
+  pressed($('closed'),p.closed);pressed($('open'),!p.closed);
+  for(const name of ['speed','rate','resistance','damping']){
+    if(name==='rate'){
+      for(let option of $('rate').options)if(+option.value===p.rate)option.selected=true;
+    }else{
+      if(name==='resistance')$('resistance').min=Math.min(.00039,p.resistance);
+      $(name).value=p[name];
+    }
+  }
+  setText('ospeed',num(p.speed,2)+' m/s');setText('oresistance',num(p.resistance*1000,2)+' mΩ');setText('odamping',num(p.damping,1)+' s⁻¹');
+  setText('poleRead',(p.pole>0?'N':'S')+' 极朝向铝环');
+  for(const el of $('modes').children)pressed(el,el.dataset.mode===view.mode);
+  setText('hint',view.mode==='3d'?'拖动磁铁改变位置　·　拖动空白旋转　·　滚轮或双指缩放　·　双击复原':
+    view.mode==='side'?'沿运动平面剖开　·　⊙ 电流向外　⊗ 电流向里　·　断口在环底部':
+      '沿磁铁轴线看向铝环，隐去磁铁　·　⊙ 向外　⊗ 向里　·　顺时针为正');
+  $('grid').disabled=view.mode!=='3d';$('guide').disabled=view.mode==='end';
+  document.documentElement.dataset.stageBackground=bg;
+  $('bg').querySelector('span').textContent=bg==='black'?'白底':'黑底';
+}
+function render(){const m=sample();draw(m);update(m);if($('model').open)extra(m)}
+function schedule(){
+  if(!raf&&!destroyed&&!frozen&&!document.hidden&&!$('model').open&&alive())raf=requestAnimationFrame(tick)
+}
+function refresh(broadcast=false){
+  sync();render();schedule();if(broadcast)changed()
+}
+function tick(t){
+  raf=0;
+  if(frozen||document.hidden||$('model').open||destroyed){lastT=0;return}
+  const dt=lastT?clamp((t-lastT)*.001,0,.065):0;lastT=t;
+  if(dt>0)advance(dt*p.rate);
+  if(!alive()){
+    // Remove sub-micrometre numerical tails only when all displayed quantities vanish.
+    theta=omega=amp=vd=0;lastT=0
+  }
+  render();
+  if(!alive()||t-lastSent>=80){lastSent=t;changed()}
+  schedule();
+}
+function experiment(pole,direction){
+  clearMotion();p.pole=pole;p.direction=direction;
+  p.position=direction>0?dmin:defaults.position;
+  activeCase=pole+'_'+direction;playing=true;vd=motion();lastT=0;
+}
+function drive(direction){
+  playing=direction!==0;goal=null;frozen=false;lastT=0;activeCase='';
+  if(direction)p.direction=direction;
+  vd=motion()
+}
+function startIfNeeded(){
+  if(!alive()){
+    let dir=p.direction||-1;
+    if(clock>0&&activeCase){experiment(p.pole,dir);return}
+    if(p.position<=dmin+1e-8)dir=1;
+    if(p.position>=dmax-1e-8)dir=-1;
+    drive(dir)
+  }
+}
+function play(){startIfNeeded();frozen=false;lastT=0;refresh()}
+function pause(){frozen=true;lastT=0;refresh()}
+function reset(){
+  p={...defaults};view={...initialView};bg=initialBackground;activeCase='';clearMotion();lastT=0;refresh()
+}
+function aim(d){
+  d=clamp(d,dmin,dmax);playing=false;activeCase='';goal=Math.abs(d-p.position)>1e-9?d:null;
+  frozen=false;vd=motion();schedule()
+}
+function setBackground(b){bg=b;refresh()}
+function setParams(q){
+  if(q.pole!==undefined&&q.pole!==p.pole){clearMotion();activeCase=''}
+  for(const k of Object.keys(defaults))if(Object.hasOwn(q,k)&&k!=='position')p[k]=q[k];
+  if(!p.closed){loss+=.5*L*amp**2;amp=0}
+  if(q.direction===0){playing=false;goal=null}
+  if(Object.hasOwn(q,'position'))aim(q.position);
+  vd=motion();refresh()
+}
+function validParams(q,partial=false){
+  return record(q)&&(partial||keys(q,Object.keys(defaults))||keys(q,oldKeys))&&Object.entries(q).every(([k,v])=>{
+    if(!Object.hasOwn(defaults,k))return false;
+    if(bools.includes(k))return typeof v==='boolean';
+    if(choices[k])return choices[k].includes(v);
+    return Number.isFinite(v)&&v>=bounds[k][0]-1e-10&&v<=bounds[k][1]+1e-10
+  })
+}
+function getState(){
+  return {params:{...p},view:{...view,sim:{theta,omega,amp,clock,frozen,goal,activeCase}},playing}
+}
+function validState(s){
+  if(!keys(s,['params','view','playing'])||!validParams(s.params)||typeof s.playing!=='boolean')return false;
+  const v=s.view;
+  if(!(keys(v,['yaw','pitch','zoom'])||keys(v,['yaw','pitch','zoom','mode'])||keys(v,['yaw','pitch','zoom','mode','sim'])))return false;
+  if(![v.yaw,v.pitch,v.zoom].every(Number.isFinite)||Math.abs(v.pitch)>1.4||v.zoom<.4||v.zoom>3||('mode'in v&&!views.includes(v.mode)))return false;
+  if(!('sim'in v))return true;
+  const o=v.sim;
+  return keys(o,['theta','omega','amp','clock','frozen','goal','activeCase'])&&[o.theta,o.omega,o.amp,o.clock].every(Number.isFinite)
+    &&Math.abs(o.theta)<1.4&&Math.abs(o.omega)<50&&Math.abs(o.amp)<1000&&o.clock>=0&&typeof o.frozen==='boolean'
+    &&(o.goal===null||(Number.isFinite(o.goal)&&o.goal>=dmin&&o.goal<=dmax))
+    &&['','1_1','1_-1','-1_1','-1_-1'].includes(o.activeCase)
+}
+function restore(s){
+  clearMotion();activeCase='';lastT=0;
+  const {sim,...vv}=s.view;view={...initialView,...vv};p={...defaults,...s.params};
+  if(sim)({theta,omega,amp,clock,frozen,goal,activeCase}=sim);
+  if(!p.closed)amp=0;
+  playing=s.playing&&p.direction!==0;vd=motion();refresh()
+}
+const changed=attach({validParams,validState,getState,setParams,restore,reset,play,pause,
+  setNative(b){document.documentElement.classList.toggle('stage-only',!b);refresh()},
+  setBackground,getBackground:()=>bg});
+for(const pole of [1,-1])for(const direction of [-1,1]){
+  let b=document.createElement('button');b.dataset.key=pole+'_'+direction;
+  const toward=direction<0;
+  b.innerHTML='<span class="pole '+(pole>0?'n':'s')+'">'+(pole>0?'N':'S')+'</span>极'+(toward?'靠近':'远离')+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v14M3 12h13'+(toward?'m-5-5 5 5-5 5':'M8 7l-5 5 5 5')+'"/></svg>';
+  b.title='从静止开始新一轮实验';
+  b.onclick=()=>{experiment(pole,direction);refresh(true)};$('cases').append(b)
+}
+for(const [id,fn] of Object.entries({
+  reset,home:()=>{view={...initialView,mode:view.mode}},
+  play:()=>{if(!frozen&&alive())pause();else play()},
+  single:()=>{startIfNeeded();frozen=true;lastT=0;advance(.01)},
+  near:()=>drive(-1),stop:()=>drive(0),far:()=>drive(1),
+  closed:()=>setParams({closed:true}),open:()=>setParams({closed:false}),
+  bg:()=>{bg=bg==='white'?'black':'white'}
+}))$(id).onclick=()=>{fn();refresh(true)};
+for(const mode of $('modes').children)mode.onclick=()=>{view.mode=mode.dataset.mode;view.zoom=1;refresh(true)};
+for(const k of [...bools.filter(k=>k!=='closed'),'speed','resistance','damping','position','rate']){
+  $(k).oninput=()=>{setParams({[k]:bools.includes(k)?$(k).checked:+$(k).value});changed()}
+}
+$('about').onclick=()=>{lastT=0;extra(sample());$('model').showModal()};
+$('close').onclick=()=>$('model').close();
+$('model').onclose=()=>{lastT=0;schedule()};
+$('model').onclick=e=>{if(e.target===$('model')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}};
+$('full').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{document.body.classList.toggle('fallback');$('full').querySelector('span').textContent=document.body.classList.contains('fallback')?'还原':'全屏'}
+};
+document.addEventListener('fullscreenchange',()=>{$('full').querySelector('span').textContent=document.fullscreenElement?'退出全屏':'全屏';render()});
+const touches=new Map();let drag=null;
+const gap=()=>{const pts=[...touches.values()];return Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])};
+function magnetAt(x,y){
+  return magHit.some(pts=>{
+    let plus=false,minus=false;
+    for(let i=0;i<pts.length;i++){
+      let a=pts[i],b=pts[(i+1)%pts.length],s=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+      if(s>.01)plus=true;else if(s<-.01)minus=true
+    }
+    return !(plus&&minus)
+  })
+}
+function local(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+canvas.onpointerdown=e=>{
+  if(e.button!==0)return;
+  const [x,y]=local(e);touches.set(e.pointerId,[x,y]);canvas.setPointerCapture(e.pointerId);
+  if(touches.size===2){drag={pinch:true,len:Math.max(2,gap()),zoom:view.zoom};return}
+  if(touches.size>2)return;
+  const hit=magnetAt(x,y);
+  drag={x,y,hit};
+  if(hit){drive(0);refresh(true)}
+};
+canvas.onpointermove=e=>{
+  const [x,y]=local(e);
+  if(!drag||!touches.has(e.pointerId))return;
+  touches.set(e.pointerId,[x,y]);
+  if(drag.pinch&&touches.size>1){view.zoom=clamp(drag.zoom*gap()/drag.len,.4,3);render();changed();return}
+  const dx=x-drag.x,dy=y-drag.y;
+  if(drag.hit){
+    const a0=P([-p.position,0,0]),b0=P([-p.position-.001,0,0]);
+    const ax=(b0[0]-a0[0])*1000,ay=(b0[1]-a0[1])*1000,l2=ax*ax+ay*ay;
+    if(l2>scale*scale*.012)aim((goal??p.position)+(ax*dx+ay*dy)/l2)
+  }else if(view.mode==='3d'){
+    view.yaw-=dx*.008;view.pitch=clamp(view.pitch+dy*.008,-1.4,1.4);
+    render()
+  }
+  drag.x=x;drag.y=y;changed()
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  touches.delete(e.pointerId);drag=null;changed()
+};
+canvas.onwheel=e=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.4,3);render();changed()};
+canvas.ondblclick=()=>{view={...initialView,mode:view.mode};refresh(true)};
+const resizer=new ResizeObserver(()=>render());resizer.observe(canvas);
+document.addEventListener('visibilitychange',()=>{lastT=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else schedule()});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);raf=0;lastT=0;resizer.disconnect()});
+window.addEventListener('pageshow',()=>{resizer.observe(canvas);schedule()});
+for(const k of ['fieldlines','localforces','transparent'])$(k).onchange=()=>render();
+refresh();
+</script>
+</body></html>

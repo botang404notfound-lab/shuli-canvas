@@ -1,0 +1,18 @@
+{
+  "name": "数理无限画布",
+  "short_name": "数理无限画布",
+  "lang": "zh-CN",
+  "scope": "./",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

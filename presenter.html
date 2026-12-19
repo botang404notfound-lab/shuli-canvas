@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>提词器</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; box-sizing: border-box;
+    background: #10151a; color: #e8eef3; font: 13px/1.5 "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; }
+  .hd { display: flex; align-items: baseline; gap: 10px; }
+  .pg { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  .tt { flex: 1 1 auto; min-width: 0; font-size: 13px; color: #9fb2c2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clk { font-variant-numeric: tabular-nums; font-size: 15px; color: #7fd1c0; }
+  .shot { width: 100%; height: 108px; border-radius: 8px; background: #1a222a; object-fit: cover; display: block; }
+  .shot.empty { background: repeating-linear-gradient(45deg, #1a222a 0 8px, #161d24 8px 16px); }
+  .notes { flex: 1 1 auto; overflow: auto; white-space: pre-wrap; font-size: 12.5px; line-height: 1.65; color: #cbd8e2;
+    background: #161d24; border-radius: 8px; padding: 8px 10px; }
+  .notes:empty::before { content: "这一页没有文字备注。可以在板书里写点提示词，或给页面起个名字。"; color: #5f7385; }
+  .ft { display: flex; gap: 8px; }
+  button { flex: 1 1 0; padding: 8px 0; border-radius: 8px; border: 1px solid #2b3946; background: #1d262f;
+    color: #dbe6ee; font: inherit; cursor: pointer; }
+  button:hover { background: #24303b; }
+  button.x { flex: 0 0 72px; color: #f0a8a8; border-color: #4a2f33; background: #2a1c1f; }
+</style>
+</head>
+<body>
+  <div class="hd">
+    <span class="pg" id="pg">1 / 1</span>
+    <span class="tt" id="tt"></span>
+    <span class="clk" id="clk">00:00</span>
+  </div>
+  <img class="shot empty" id="shot" alt="">
+  <div class="notes" id="notes"></div>
+  <div class="ft">
+    <button id="prev">上一页</button>
+    <button id="next">下一页</button>
+    <button class="x" id="exit">退出</button>
+  </div>
+<script>(function(){var t=window.gewu||{},$=function(t){return document.getElementById(t)},e=0;function fmt(t){var e=Math.max(0,Math.round(t/1e3)),n=Math.floor(e/60);return(n<10?"0":"")+n+":"+(e%60<10?"0":"")+e%60}function tick(){e&&($("clk").textContent=fmt(Date.now()-e))}function render(t){if(!t)return;$("pg").textContent=(t.i||1)+" / "+(t.n||1),$("tt").textContent=t.title||"",$("notes").textContent=t.notes||"";var n=$("shot");t.thumb?(n.src=t.thumb,n.classList.remove("empty")):(n.removeAttribute("src"),n.classList.add("empty")),e||t.elapsed==null||(e=Date.now()-(t.elapsed||0)),tick()}t.on&&t.on("presenter-state",render);var send=function(e){try{t.presenter&&t.presenter.cmd(e)}catch(n){}};$("prev").onclick=function(){send("prev")},$("next").onclick=function(){send("next")},$("exit").onclick=function(){send("exit")},document.addEventListener("keydown",function(t){t.key==="ArrowRight"||t.key==="PageDown"||t.key===" "?(t.preventDefault(),send("next")):t.key==="ArrowLeft"||t.key==="PageUp"?(t.preventDefault(),send("prev")):t.key==="Escape"&&(t.preventDefault(),send("exit"))}),setInterval(tick,1e3)})();</script>
+</body>
+</html>

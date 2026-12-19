@@ -1,0 +1,90 @@
+.wr-nav-actions, .wr-nav-pickbar, .wr-nav-pin {
+  position: fixed;
+  z-index: 33;
+  color: var(--ink);
+  background: var(--pop-bg, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel, 12px);
+  box-shadow: var(--sh-2);
+}
+.wr-nav-actions, .wr-nav-pickbar, .wr-nav-pin header, .wr-nav-pin footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+.wr-follow {
+  position: fixed;
+  z-index: 39;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  pointer-events: none;
+}
+.wr-follow.stacked { flex-direction: column; }
+body:has(#capture:active) .wr-follow { visibility: hidden; }
+.wr-follow .wr-nav-actions {
+  position: static;
+  max-width: 100%;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+body.cw-presenting .undo-corner { display: none; }
+body:is(.capturing,.slide-on,.overlay-pass,.cw-presenting,[data-space-present="1"]) .wr-follow { display: none; }
+.wr-follow button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.wr-nav-actions { flex-wrap: wrap; max-width: calc(100vw - 20px); }
+.wr-nav-actions button, .wr-nav-pickbar button, .wr-nav-pin button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--menu-tile, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl, 9px);
+  cursor: pointer;
+}
+.wr-nav-actions button:focus-visible, .wr-nav-pickbar button:focus-visible, .wr-nav-pin :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.wr-nav-guides {
+  position: fixed;
+  z-index: 4;
+  border-block: 1px dashed var(--accent, #0f9d8a);
+  opacity: .52;
+  pointer-events: none;
+  animation: wr-nav-fade 1.2s ease-out;
+}
+@keyframes wr-nav-fade { 0%, 75% { opacity: .52; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wr-nav-guides { animation: none; } }
+.wr-nav-pick {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  touch-action: none;
+  cursor: crosshair;
+}
+.wr-nav-pickbar { left: 50%; top: 65px; transform: translateX(-50%); padding-left: 12px; cursor: default; }
+.wr-nav-box { position: fixed; pointer-events: none; outline: 2px dashed var(--accent); background: rgba(15,157,138,.1); }
+.wr-nav-pin {
+  top: max(70px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  width: clamp(150px, var(--pin-width, 32vw), 55vw);
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  user-select: none;
+}
+.wr-nav-pin header { justify-content: space-between; padding-left: 10px; }
+.wr-nav-pin img { display: block; width: 100%; max-height: 53vh; object-fit: contain; pointer-events: none; }
+.wr-nav-pin footer { flex-wrap: wrap; font-size: 12px; }
+.wr-nav-pin time { margin-inline: 4px; color: var(--ink-2); }
+.wr-nav-pin input { flex: 1 1 62px; min-width: 44px; height: 44px; accent-color: var(--accent); }
+.wr-nav-pin.collapsed { width: auto; }
+.wr-nav-pin.collapsed :is(strong, img, footer) { display: none; }
+.wr-nav-pin.collapsed header { padding: 3px; }
+body:is(.slide-on,.overlay-mode,.cw-presenting,.capturing) :is(.wr-nav-actions,.wr-nav-guides,.wr-nav-pin,.wr-nav-pick) { display: none; }

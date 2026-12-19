@@ -1,0 +1,15 @@
+html.gw-apparatus-inline #bar,
+html.gw-apparatus-inline #panel,
+html.gw-apparatus-inline #hint,
+html.gw-apparatus-inline .scenehint {
+  display: none !important;
+}
+html.gw-apparatus-inline #stage,
+html.gw-apparatus-inline #viewport {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}

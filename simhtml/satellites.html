@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四类卫星</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv"></canvas><div id="hud"></div></div>
+  <aside id="panel"><div id="ctl"></div><div id="note"></div></aside>
+</div>
+<script>window.GW=window.GW||{live:{}};</script>
+<script src="../core/physshapes.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="sim.js"></script>
+<script>const initial=new URLSearchParams(location.hash.slice(1));function satelliteParam(t){const{min:e,max:a,step:i,def:r}=window.TangBoBoard.paramDefs[t],n=Number(initial.get(t));if(!Number.isFinite(n)||n<e||n>a)return{id:t,def:r};const s=Math.round((n-e)/i)*i+e;return{id:t,def:Number(s.toFixed(2))}}Sim.boot({key:"anim_satellites",title:"四类卫星",sub:"以地表为参照，比较近地、同步和可调圆轨道的角速度",params:["satAlt","satSpeed"].map(satelliteParam),integrate:!0,note:"轨道半径越大周期越长；同步卫星的角速度与地球自转相同。",formula:String.raw`T=2\pi\sqrt{\dfrac{r^3}{GM}}`,hud:(t,e)=>"t = "+e.toFixed(2)+" s",speed:.8});</script>
+</body>
+</html>

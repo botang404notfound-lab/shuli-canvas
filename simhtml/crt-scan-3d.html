@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>显像管磁偏转与扫描 · 3D</title>
+<link rel="stylesheet" href="sim-3d-unified.css">
+<style>
+  #gl { touch-action: none; }
+  #gl canvas { display: block; }
+  #panel { box-sizing: border-box; }
+  #panel [hidden] { display: none; }
+  #panel output { color: var(--u-accent); }
+  #panel .param label { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  #panel .param output { font-variant-numeric: tabular-nums; }
+  #panel .u-group input[type="range"] { width: 100%; }
+  #panel p { margin: 6px 0; line-height: 1.5; }
+  #status { font-variant-numeric: tabular-nums; min-height: 4.5em; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="brand"><h1>显像管磁偏转与扫描</h1><span class="tag">洛伦兹力 · 3D</span></div></div>
+<div id="gl" role="img" aria-label="显像管、偏转线圈、电子束轨迹和荧光屏三维模型"></div>
+<aside id="panel" class="panel" aria-label="仿真参数">
+  <section class="u-group">
+    <div class="u-group-t">演示方式</div>
+    <div class="u-btn-grid2">
+      <button id="manual" aria-pressed="true">磁偏转</button><button id="scan" aria-pressed="false">逐行扫描</button>
+    </div>
+  </section>
+  <section class="u-group" id="manual-controls">
+    <div class="u-group-t">偏转磁场</div>
+    <div class="param"><label for="by"><span>竖直磁场 B<sub>y</sub>（向上为正）</span><output id="by-value" for="by"></output></label>
+      <input id="by" type="range" min="-100" max="100" value="100"></div>
+    <div class="param"><label for="bz"><span>水平磁场 B<sub>z</sub>（朝屏右为正）</span><output id="bz-value" for="bz"></output></label>
+      <input id="bz" type="range" min="-70" max="70" value="0"></div>
+    <div class="u-btn-row"><button id="point-b">B 点</button><button id="point-o">O 点</button><button id="point-a">A 点</button></div>
+  </section>
+  <section class="u-group" id="scan-controls" hidden>
+    <div class="u-group-t">扫描控制</div>
+    <div class="u-btn-grid2"><button id="play" class="primary">开始</button><button id="rewind">回到场首</button></div>
+    <div class="param"><label for="rows">每场行数 <output id="row-count" for="rows">7</output></label>
+      <input id="rows" type="range" min="3" max="12" value="7"></div>
+    <div class="param"><label for="phase">场内进度 <output id="progress" for="phase">0%</output></label>
+      <input id="phase" type="range" min="0" max="1000" value="0"></div>
+    <label><input id="returns" type="checkbox" checked> 显示消隐回扫路径</label>
+  </section>
+  <section class="u-group">
+    <div class="u-group-t">实时读数</div>
+    <p id="status"></p>
+    <p id="lesson"></p>
+  </section>
+  <section class="u-group">
+    <div class="u-group-t">观察视角</div>
+    <div class="u-btn-grid2">
+      <button id="perspective">斜视</button><button id="top">教材俯视</button>
+      <button id="front">荧光屏正视</button><button id="btnTheme" type="button">浅色背景</button>
+    </div>
+    <p>拖动旋转，滚轮缩放。橙色为偏转线圈，青色箭头为磁场，粉色为电子束。</p>
+  </section>
+</aside>
+<script src="../core/phys-textbook-diagram-data.js" defer></script>
+<script src="../core/phys-spatial-diagram-data.js" defer></script>
+<script src="textbook-diagram-render.js"></script>
+<script src="three-r128.min.js"></script>
+<script src="sim-3d-unified.js"></script>
+<script src="crt-scan-3d.js"></script>
+<script src="../core/math-spatial-diagram-data.js" defer></script>
+<script src="../courseware/courseware-client.js"></script>
+<script src="standalone-figure-scene.js" defer></script>
+</body>
+</html>

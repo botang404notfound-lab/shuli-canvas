@@ -1,0 +1,223 @@
+{
+  "lessonId": "lenz-coil",
+  "lessonVersion": "11.0.0",
+  "title": "楞次定律 · 线圈与检流计（三维实验台）",
+  "type": "external-html",
+  "adapterVersion": 1,
+  "protocol": {
+    "min": 1,
+    "max": 1
+  },
+  "stateSchema": "lenz-coil.schema.json",
+  "nativeByDefault": true,
+  "capabilities": {
+    "parameters": true,
+    "reset": true,
+    "playback": true,
+    "nativePanel": true,
+    "background": true,
+    "fullscreen": true
+  },
+  "files": {
+    "original": {
+      "path": "src/courseware/lenz-coil/original.html",
+      "sha256": "170b940ba7480ca5931340fc0525dc15647945c9d2f4658afa7424b4e9bafa75"
+    },
+    "entry": {
+      "path": "simhtml/lenz-coil-3d.html",
+      "sha256": "838ecb41d50bc85b6e1a11bc18ce378c75ce74c219c82aa146e2a00354b46f6b"
+    },
+    "native": {
+      "path": "simhtml/lenz-coil-3d.html",
+      "sha256": "838ecb41d50bc85b6e1a11bc18ce378c75ce74c219c82aa146e2a00354b46f6b"
+    }
+  },
+  "binding": {
+    "figureUid": "pb:b_em_lenzCoil",
+    "viewModes": {
+      "field": "b_em_lenzCoil_view",
+      "values": [
+        "3d",
+        "front",
+        "side",
+        "top"
+      ]
+    },
+    "backgroundField": "b_em_lenzCoil_background",
+    "params": {
+      "winding": {
+        "field": "b_em_lenzCoil_winding",
+        "values": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "pole": {
+        "field": "b_em_lenzCoil_pole",
+        "values": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "direction": {
+        "field": "b_em_lenzCoil_direction",
+        "values": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "speed": {
+        "field": "b_em_lenzCoil_speed"
+      },
+      "resistance": {
+        "field": "b_em_lenzCoil_resistance"
+      },
+      "turns": {
+        "field": "b_em_lenzCoil_turns"
+      },
+      "position": {
+        "field": "b_em_lenzCoil_position"
+      },
+      "original": {
+        "field": "b_em_lenzCoil_original",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      },
+      "induced": {
+        "field": "b_em_lenzCoil_induced",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      },
+      "current": {
+        "field": "b_em_lenzCoil_current",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      },
+      "lines": {
+        "field": "b_em_lenzCoil_lines",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      }
+    }
+  },
+  "ui": {
+    "cases": [
+      "甲",
+      "乙",
+      "丙",
+      "丁"
+    ],
+    "viewLabels": [
+      "空间斜视",
+      "正视",
+      "侧视",
+      "俯视"
+    ],
+    "winding": {
+      "labels": [
+        "逆时针",
+        "顺时针"
+      ]
+    },
+    "pole": {
+      "labels": [
+        "N 极",
+        "S 极"
+      ]
+    },
+    "direction": {
+      "labels": [
+        "插入",
+        "静止",
+        "拔出"
+      ]
+    },
+    "speed": {
+      "step": 0.01,
+      "unit": "m/s"
+    },
+    "turns": {
+      "step": 1,
+      "unit": "匝"
+    },
+    "resistance": {
+      "step": 1,
+      "unit": "Ω"
+    },
+    "position": {
+      "step": 0.001,
+      "unit": "m"
+    },
+    "original": {},
+    "induced": {},
+    "current": {},
+    "lines": {}
+  },
+  "readouts": {
+    "title": "实时读数",
+    "keys": [
+      "flux",
+      "emf",
+      "current",
+      "direction"
+    ],
+    "formats": {
+      "emf": "measurement",
+      "current": "measurement"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+.wr-tools {
+  position: fixed; right: 14px; top: min(34%, max(0px, 100% - 190px)); z-index: 25; padding: 5px; display: grid; gap: 4px;
+  width: max-content; max-height: 100vh; box-sizing: border-box; overflow-y: auto;
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 16px #0002;
+  background: var(--panel); font-size: 13px;
+}
+.wr-grip {
+  height: 30px; display: grid; place-items: center; cursor: grab; touch-action: none;
+  -webkit-user-select: none; user-select: none; border-radius: 8px; color: var(--ink-2);
+}
+.wr-grip::before {
+  content: ''; width: 30px; height: 12px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 1.7px) center / 6px 6px;
+}
+.wr-grip:hover,.wr-grip:focus-visible { background: var(--menu-sel); }
+.wr-grip:active { cursor: grabbing; }
+.wr-tools button { min-height: 44px; padding: 6px 10px; touch-action: none; }
+.wr-tools button[aria-pressed=true] { color: var(--accent-fg); background: var(--accent-strong); }
+body:is(.overlay-mode,.chrome-off) .wr-tools { display:none; }
+/* Optional writing tools. The board kit supplies both palettes. */
+/* The legacy kit leaves --panel white on dark boards. Keep the entire
+   dialog (including the three canvas backgrounds) on the same palette. */
+:is(.wr-dialog,.wr-entry,.wr-tools) {
+  color-scheme: light;
+  --panel:#fff; --panel-2:#f5f7fa; --ink:#1b2433; --ink-2:#536174;
+  --accent-strong:#0b7769; --accent-fg:#fff; --menu-sel:#e2f4ef; --menu-tile:#f5f7fa;
+}
+body.ui-dark :is(.wr-dialog,.wr-entry,.wr-tools) {
+  color-scheme: dark;
+  --panel:#121821; --panel-2:#202938; --ink:#eef3fa; --ink-2:#b8c6d9;
+  --accent-strong:#53dbc3; --accent-fg:#04211c; --menu-sel:#184a44; --menu-tile:#202938;
+  --line:#394658;
+}
+.wr-profile { display:grid; gap:6px; margin-bottom:10px; }
+.wr-profile>div { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.wr-profile :is(select,input[type=text],#wr-name) {
+  min-width: 100px; flex: 1 1 115px; padding: 8px; border-radius: 9px; font: inherit;
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+}
+.wr-profile #wr-profiles { flex-grow: 2; }
+.wr-profile summary { color: var(--accent-strong); cursor:pointer; padding:4px 0; }
+.wr-dialog button:disabled,.wr-tools button:disabled { cursor:default; opacity:.48; }
+.wr-entry, .wr-dialog button, .wr-tools button {
+  appearance: none; cursor: pointer; font: inherit; font-weight: 550;
+  color: var(--ink); background: var(--menu-tile,var(--panel-2)); border: 1px solid var(--line);
+  border-radius: 10px; min-height: 40px; padding: 8px 14px;
+}
+.wr-entry { width: 100%; display: flex; justify-content: space-between; margin-top: 12px; }
+.wr-entry span { color: var(--accent-strong); }
+.wr-dialog {
+  width: min(600px, 96vw); max-width: calc(100vw - 12px); max-height: calc(100vh - 24px);
+  padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink);
+  font: 15px/1.45 "Microsoft YaHei UI", sans-serif; background: var(--panel);
+  box-shadow: 0 18px 66px #0004; margin: auto; overflow: hidden;
+}
+.wr-dialog[open] { display: flex; flex-direction: column; }
+.wr-dialog::backdrop { background: rgba(10,19,33,.34); }
+.wr-dialog header, .wr-dialog footer, .wr-actions, .wr-dialog nav {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+}
+.wr-dialog header, .wr-dialog footer { padding: 12px 20px; flex: none; }
+.wr-dialog header { padding-bottom: 6px; }
+.wr-dialog h2 { font-size: 19px; margin: 0; color: inherit; }
+.wr-dialog h3 { margin: 12px 0 6px; font-size: 16px; }
+.wr-dialog nav { padding: 6px 20px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 4px; }
+.wr-dialog nav button { border-color: transparent; background: transparent; padding: 6px 9px; flex: 1 0 auto; }
+.wr-dialog small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; }
+.wr-dialog :is(button,input,select):focus-visible, .wr-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wr-dialog button:hover, .wr-entry:hover { border-color: var(--accent); }
+.wr-dialog button[aria-pressed=true] { color: var(--accent-strong); background: var(--menu-sel,var(--sel)); border-color: var(--accent); }
+.wr-body { padding: 16px 20px; overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.wr-dialog footer { border-top: 1px solid var(--line); }
+.wr-dialog .wr-primary { color: var(--accent-fg); background: var(--accent-strong); border-color: transparent; }
+.wr-styles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.wr-styles button { text-align: left; padding: 10px 12px; }
+.wr-styles small { margin-top: 3px; }
+.wr-range, .wr-toggle { display: flex; align-items: center; gap: 12px; padding: 6px 0; min-height: 38px; }
+.wr-toggle { cursor: pointer; border-top: 1px solid var(--line); }
+.wr-dialog input { accent-color: var(--accent); }
+.wr-range input { flex: 1; width: 40px; }
+.wr-range output { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.wr-toggle input { width: 20px; height: 20px; flex: none; }
+.wr-sample { display: block; width: 100%; height: auto; margin: 10px 0 4px; border-radius: 10px; background: var(--panel-2); }
+.wr-actions { flex-wrap: wrap; margin-top: 12px; }
+.wr-actions .wr-primary { margin-left: auto; }
+@media (max-width: 510px) {
+  .wr-dialog header,.wr-dialog footer,.wr-dialog nav,.wr-body { padding: 8px 10px; }
+  .wr-styles { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wr-dialog button { font-size: 14px; padding: 8px; }
+  .wr-dialog footer small { max-width: 48%; }
+}
+@media (max-height: 500px) {
+  .wr-dialog header,.wr-dialog footer,.wr-dialog nav { padding: 4px 12px; }
+}

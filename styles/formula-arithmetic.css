@@ -1,0 +1,115 @@
+.fe .fe-arithmetic {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.fa-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fa-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.fa-field input, .fa-field select, .fe .fa-cell {
+  min-height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--menu-tile, var(--panel));
+  color: var(--ink);
+  font: inherit;
+}
+.fa-field input {
+  width: min(11ch, 100%);
+  padding: 4px 8px;
+}
+.fa-field select {
+  padding: 4px 8px;
+}
+.fa-field select option {
+  background: var(--panel);
+}
+.fa-stage {
+  max-height: 36vh;
+  min-width: 0;
+  min-height: 64px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--menu-tile, var(--panel));
+}
+.fa-grid {
+  border-collapse: collapse;
+  margin-inline: auto;
+  text-align: center;
+  font: 22px/1.2 ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.fa-grid td, .fa-grid th {
+  min-width: 28px;
+  height: 30px;
+  padding: 1px;
+  font-weight: normal;
+}
+.fa-grid tr.fa-rule td {
+  border-top: 2px solid currentColor;
+}
+.fa-grid .fa-divisor {
+  border-right: 2px solid currentColor;
+  padding-inline: 4px;
+  text-align: right;
+}
+.fa-grid .fa-sign {
+  color: var(--ink-2);
+}
+.fa-digit {
+  position: relative;
+  display: block;
+}
+.fa-dot {
+  position: absolute;
+  z-index: 1;
+  inset: auto -6px 0 auto;
+  pointer-events: none;
+}
+.fe .fa-cell {
+  width: 27px;
+  min-height: 30px;
+  padding: 0;
+  text-align: center;
+  font: inherit;
+  font-size: 18px;
+}
+.fe .fa-cell[aria-invalid=true] {
+  border: 2px solid var(--accent-2);
+}
+.fa-field :focus-visible, .fa-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.fa-result, .fa-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.fa-result {
+  color: var(--ink);
+}
+.fa-result:empty, .fa-status:empty {
+  margin: -8px 0 0;
+}
+@media (pointer: coarse) {
+  .fa-field input, .fa-field select, .fe .fa-cell {
+    min-height: 44px;
+  }
+  .fe .fa-cell {
+    width: 44px;
+  }
+}

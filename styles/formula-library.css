@@ -1,0 +1,88 @@
+.fl-library, .fl-library .fl-editor form {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.fl-library .fl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+}
+.fl-library .fl-label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 130px;
+  min-inline-size: 0;
+  font-size: 13px;
+}
+.fl-library [hidden], .fl-library .fl-status:empty { display: none; }
+.fl-library .fl-tabs {
+  padding-block-end: 5px;
+  border-block-end: 1px solid var(--line);
+}
+.fl-library .fl-filters .fl-label { flex-basis: 106px; }
+.fl-library .fl-filters label:has([name='search']) { flex: 2 1 165px; }
+.fl-library .fl-filters label:has([name='group']) { flex-grow: 2; }
+.fl-library .fl-pager { align-items: center; }
+.fl-library :is(input, select, textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--menu-tile, var(--panel));
+  font: inherit;
+}
+.fl-library textarea { resize: vertical; }
+.fl-library select option { color: var(--ink); background: var(--panel); }
+.fl-library :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fl-library .fl-editor {
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.fl-library .fl-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  align-content: start;
+  gap: 6px;
+  max-block-size: clamp(122px, 33vh, 306px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.fl-library .fl-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--menu-tile, var(--panel));
+}
+.fl-library .fl-list > .fl-note { grid-column: 1 / -1; }
+.fl-library .fl-card .fe-btn { padding-inline: 7px; }
+.fl-library .fl-card .fl-row { grid-row: 4; align-self: end; }
+.fl-library .fl-sample {
+  overflow: auto;
+  min-inline-size: 0;
+  max-block-size: max(180px, 32vh);
+  padding-block: 6px 10px;
+  font-size: 17px;
+}
+.fl-library :is(.fl-name, .fl-note, .fl-status) { overflow-wrap: anywhere; }
+.fl-library :is(.fl-note, .fl-status) { margin: 0; color: var(--ink-2); font-size: 13px; }
+.fl-library .fl-pager .fl-note { margin-inline-end: auto; }
+.fl-library .fl-card .fl-note { font-size: 12px; }
+@media (pointer: coarse) {
+  .fl-library :is(button.fe-btn, input, select, textarea) { min-block-size: 44px; }
+}

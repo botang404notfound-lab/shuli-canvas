@@ -1,0 +1,22 @@
+{
+  "app": "数理无限画布",
+  "tagline": "唐波 · 高中数理教学无限画布",
+  "author": "唐波",
+  "authorRole": "高中物理教师 · 一线课堂使用者",
+  "authorNote": "这块黑板一直在教室里用，也在一直改。",
+  "groupLabel": "反馈与定制 · 付费入群",
+  "group": "979985385",
+  "groupNote": "入群自愿。收费是为了减少重复咨询，让开发者有更多时间改进软件。入群请加微信",
+  "freeTitle": "软件目前完全免费",
+  "freeLine1": "无需入群或打赏。画布、教学素材、仿真和本地存取长期免费。",
+  "antiPiracy": "软件目前完全免费，请勿购买软件。",
+  "license": "欢迎免费使用、分享完整原版，作者不会因此追究责任。禁止转售、修改后收费发布或冒充官方发布。对侵权传播行为，作者将依法追究责任。",
+  "officialNote": "官方只从作者本人和官方交流群发布软件。",
+  "watermark": "唐波 · 数理无限画布（免费）· QQ群 979985385",
+  "donateNote": "扫码自愿打赏",
+  "assets": {
+    "donate": "assets/donate-gewu-official-tangbo.jpg",
+    "qq": "assets/qq-group-gewu-979985385.png"
+  },
+  "wechat": "WLTBWECHAT"
+}

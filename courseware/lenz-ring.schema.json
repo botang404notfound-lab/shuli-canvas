@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "params",
+    "view",
+    "playing"
+  ],
+  "properties": {
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pole",
+        "direction",
+        "speed",
+        "position",
+        "resistance",
+        "closed",
+        "original",
+        "induced",
+        "current",
+        "force",
+        "guide",
+        "grid",
+        "damping",
+        "rate"
+      ],
+      "properties": {
+        "pole": {
+          "type": "integer",
+          "enum": [
+            1,
+            -1
+          ],
+          "default": 1,
+          "title": "磁极朝向"
+        },
+        "direction": {
+          "type": "integer",
+          "enum": [
+            -1,
+            0,
+            1
+          ],
+          "default": -1,
+          "title": "磁铁运动方向"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 0.3,
+          "default": 0.22,
+          "title": "设定速率"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0.15,
+          "maximum": 0.65,
+          "default": 0.34,
+          "title": "磁铁中心到平衡面的距离"
+        },
+        "resistance": {
+          "type": "number",
+          "minimum": 0.00005,
+          "maximum": 0.001,
+          "default": 0.00039,
+          "title": "回路电阻"
+        },
+        "closed": {
+          "type": "boolean",
+          "default": true,
+          "title": "闭合铝环"
+        },
+        "original": {
+          "type": "boolean",
+          "default": true,
+          "title": "原磁场"
+        },
+        "induced": {
+          "type": "boolean",
+          "default": true,
+          "title": "感应磁场"
+        },
+        "current": {
+          "type": "boolean",
+          "default": true,
+          "title": "感应电流"
+        },
+        "force": {
+          "type": "boolean",
+          "default": true,
+          "title": "安培力"
+        },
+        "guide": {
+          "type": "boolean",
+          "default": true,
+          "title": "平衡位置"
+        },
+        "grid": {
+          "type": "boolean",
+          "default": true,
+          "title": "地面网格"
+        },
+        "damping": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "default": 6,
+          "title": "机械阻尼系数"
+        },
+        "rate": {
+          "type": "number",
+          "enum": [
+            0.1,
+            0.25,
+            0.5,
+            1,
+            2
+          ],
+          "default": 0.5,
+          "title": "播放倍率"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yaw",
+        "pitch",
+        "zoom",
+        "mode"
+      ],
+      "properties": {
+        "yaw": {
+          "type": "number",
+          "default": 0.41
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -1.4,
+          "maximum": 1.4,
+          "default": 0.155
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 3,
+          "default": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "3d",
+            "side",
+            "end",
+            "top"
+          ],
+          "default": "3d"
+        },
+        "sim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "theta",
+            "omega",
+            "amp",
+            "clock",
+            "frozen",
+            "goal",
+            "activeCase"
+          ],
+          "properties": {
+            "theta": {
+              "type": "number",
+              "minimum": -1.4,
+              "maximum": 1.4
+            },
+            "omega": {
+              "type": "number",
+              "minimum": -50,
+              "maximum": 50
+            },
+            "amp": {
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "clock": {
+              "type": "number",
+              "minimum": 0
+            },
+            "frozen": {
+              "type": "boolean"
+            },
+            "goal": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0.15,
+              "maximum": 0.65
+            },
+            "activeCase": {
+              "type": "string",
+              "enum": [
+                "",
+                "1_1",
+                "1_-1",
+                "-1_1",
+                "-1_-1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "playing": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

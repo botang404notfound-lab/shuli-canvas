@@ -1,0 +1,21 @@
+.txt-bar.on { display: grid; gap: 4px; max-width: calc(100vw - 16px); }
+.txt-bar [hidden] { display: none !important; }
+.txt-bar :is(.tb-main, .tb-extra) { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.txt-bar .tb-extra { border-top: 1px solid var(--line); padding-top: 4px; }
+.txt-bar .tb-size {
+  width: 3.5rem; min-height: 30px; padding: 0 3px; border: 1px solid var(--line);
+  border-radius: 6px; color: inherit; background: var(--menu-tile, var(--panel)); font: 13px var(--font);
+}
+.txt-bar .tb-btn[aria-pressed="true"], .txt-bar .tb-btn[aria-expanded="true"] {
+  color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent);
+}
+.txt-bar .tb-btn:disabled { opacity: .48; cursor: default; }
+.txt-bar :is(button,select,input):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.txt-bar .tb-done { color: var(--accent); }
+:is(.text-ed, .txe-prev) .gw-text-inline-image { display: inline-block; max-width: 100%; vertical-align: middle; }
+:is(.text-ed, .txe-prev) .gw-text-inline-image img { display: block; max-width: min(100%, 360px); height: auto; }
+.text-ed[contenteditable="true"] :is(.gw-rich-math-inline, .gw-rich-math-block, .gw-text-inline-image) { cursor: pointer; }
+.text-ed .selected-inline-atom { outline: 2px solid var(--accent); border-radius: 3px; }
+@media (pointer: coarse) {
+  .txt-bar .tb-size { min-height: 40px; }
+}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>通电螺线管与环形电流三维磁场 · 3D 演示</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: rgba(15, 23, 42, 0.86);
+  --panel-solid: #0f172a;
+  --border: rgba(148, 163, 184, 0.24);
+  --ink: #f1f5f9;
+  --dim: #94a3b8;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.16);
+  --warm: #f59e0b;
+  --ok: #34d399;
+  --danger: #fb7185;
+  --shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+}
+html[data-theme="light"] {
+  --bg: #f4f7fb;
+  --panel: rgba(255, 255, 255, 0.90);
+  --panel-solid: #ffffff;
+  --border: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --dim: #475569;
+  --accent: #0284c7;
+  --accent-bg: rgba(2, 132, 199, 0.12);
+  --warm: #d97706;
+  --ok: #059669;
+  --danger: #e11d48;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px; overscroll-behavior: none; user-select: none;
+}
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.topbar {
+  position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.brand {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 7px 12px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+  display: flex; align-items: center; gap: 8px;
+}
+.brand h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+.brand .tag {
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: var(--accent-bg); color: var(--accent);
+}
+.toolbar {
+  margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 5px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+}
+.btn {
+  appearance: none; border: 1px solid var(--border); background: transparent;
+  color: var(--ink); border-radius: 8px; padding: 0 11px; height: 34px;
+  font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+.btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.sm { height: 30px; padding: 0 9px; font-size: 11.5px; }
+
+.panel {
+  position: fixed; top: 62px; left: 10px; z-index: 9;
+  width: min(320px, calc(100vw - 20px)); max-height: calc(100vh - 76px);
+  overflow-y: auto; scrollbar-width: thin;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 13px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.panel.collapsed { transform: translateX(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
+.sec { margin-bottom: 11px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.sec:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.sec-t { font-size: 11.5px; font-weight: 700; color: var(--dim); margin: 0 0 7px; letter-spacing: 0.3px; }
+.seg { display: flex; gap: 5px; flex-wrap: wrap; }
+.seg .btn { flex: 1 1 auto; min-width: 70px; height: 32px; }
+.ctrl { margin-bottom: 8px; }
+.ctrl:last-child { margin-bottom: 0; }
+.ctrl-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; font-size: 12px; }
+.ctrl-h span:first-child { color: var(--dim); }
+.ctrl-h b { font-variant-numeric: tabular-nums; color: var(--ink); font-size: 12.5px; }
+input[type="range"] {
+  width: 100%; height: 6px; border-radius: 3px; outline: none; cursor: pointer;
+  accent-color: var(--accent);
+}
+.chk { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink); margin: 5px 0; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+.hud {
+  position: fixed; right: 10px; top: 62px; z-index: 8;
+  width: min(296px, calc(100vw - 20px));
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+}
+.hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+.kv { display: flex; flex-direction: column; gap: 1px; }
+.kv .k { font-size: 10.5px; color: var(--dim); }
+.kv .v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kv .v.c { color: var(--accent); }
+.kv .v.w { color: var(--warm); }
+.kv .v.g { color: var(--ok); }
+.kv .v.r { color: var(--danger); }
+.mini-chart {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.mini-chart canvas { width: 100%; height: 112px; display: block; border-radius: 8px; }
+.hint {
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+  padding: 5px 12px; font-size: 11px; color: var(--dim); backdrop-filter: blur(8px);
+  pointer-events: none; white-space: nowrap;
+}
+.modal-bg {
+  position: fixed; inset: 0; z-index: 30; background: rgba(2, 6, 23, 0.56);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  width: min(560px, 100%); max-height: 84vh; overflow-y: auto;
+  background: var(--panel-solid); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); line-height: 1.6;
+}
+.modal h2 { margin: 0 0 8px; font-size: 16px; }
+.modal h3 { margin: 12px 0 4px; font-size: 13px; color: var(--accent); }
+.modal p, .modal li { margin: 4px 0; font-size: 12.5px; color: var(--ink); }
+.modal ul { padding-left: 18px; margin: 4px 0; }
+.modal .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.formula-box {
+  background: var(--accent-bg); border-left: 3px solid var(--accent);
+  padding: 7px 10px; border-radius: 6px; font-family: "Cambria Math", Consolas, monospace;
+  font-size: 12px; margin: 6px 0; white-space: pre-wrap;
+}
+@media (max-width: 720px) {
+  .hud { top: auto; bottom: 40px; right: 10px; width: min(260px, calc(100vw - 20px)); }
+  .hint { display: none; }
+}
+
+
+</style>
+<link rel="stylesheet" href="sim-3d-unified.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="topbar">
+  <div class="brand">
+    <h1>通电螺线管三维磁场</h1>
+    <span class="tag">物理 · 磁场</span>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="btnPanel" title="收起/展开控制面板">面板</button>
+    <button class="btn on" id="btnPlay" title="播放/暂停动画">暂停</button>
+    <button class="btn" id="btnReset" title="复位动画与视角">复位</button>
+    <button class="btn" id="btnDefaults" title="恢复默认参数">默认</button>
+    <button class="btn" id="btnTheme" title="切换浅色/深色背景">浅色</button>
+    <button class="btn" id="btnPNG" title="导出当前三维画面为 PNG">导出PNG</button>
+    <button class="btn" id="btnData" title="导出仿真数据">导出数据</button>
+    <button class="btn" id="btnInfo" title="查看公式、适用条件与测试基准">模型说明</button>
+  </div>
+</div>
+<aside class="panel" id="panel">
+
+  <div class="sec">
+    <div class="sec-t">线圈构型</div>
+    <div class="seg" id="modeSeg">
+      <button class="btn on" data-mode="solenoid">螺线管</button>
+      <button class="btn" data-mode="loop">单匝环</button>
+      <button class="btn" data-mode="helmholtz">亥姆霍兹</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-t">物理参数</div>
+    <div class="ctrl"><div class="ctrl-h"><span>电流 I（负值反向）</span><b id="vI">+2.5 A</b></div><input id="sI" type="range" min="-5" max="5" step="0.5" value="2.5"></div>
+    <div class="ctrl"><div class="ctrl-h"><span>匝数 N</span><b id="vN">10 匝</b></div><input id="sN" type="range" min="4" max="16" step="1" value="10"></div>
+    <div class="ctrl"><div class="ctrl-h"><span>螺线管长度 L</span><b id="vL">4.4 cm</b></div><input id="sL" type="range" min="2.0" max="7.0" step="0.2" value="4.4"></div>
+    <div class="ctrl"><div class="ctrl-h"><span>线圈半径 R</span><b id="vR">1.25 cm</b></div><input id="sR" type="range" min="0.8" max="2.2" step="0.05" value="1.25"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-t">3D 磁探针位置</div>
+    <div class="ctrl"><div class="ctrl-h"><span>轴向坐标 z</span><b id="vPZ">0.00 cm</b></div><input id="sPZ" type="range" min="-4.5" max="4.5" step="0.1" value="0"></div>
+    <div class="ctrl"><div class="ctrl-h"><span>径向偏移 ρ</span><b id="vPR">0.00 cm</b></div><input id="sPR" type="range" min="0" max="2.4" step="0.05" value="0"></div>
+    <label class="chk"><input id="cLines" type="checkbox" checked> 显示三维磁感线</label>
+    <label class="chk"><input id="cNeedles" type="checkbox" checked> 显示空间小磁针阵列</label>
+  </div>
+</aside>
+<section class="hud" id="hud">
+
+  <div class="hud-grid">
+    <div class="kv"><span class="k">探针 |B| (数值积分)</span><span class="v c" id="hB">0.000 mT</span></div>
+    <div class="kv"><span class="k">轴线解析 B_z</span><span class="v g" id="hBa">0.000 mT</span></div>
+    <div class="kv"><span class="k">探针 B_z / B_ρ</span><span class="v" id="hComp">0 / 0</span></div>
+    <div class="kv"><span class="k">N / S 极指向</span><span class="v w" id="hPole">+Z 为 N 极</span></div>
+  </div>
+  <div class="mini-chart">
+    <div class="ctrl-h"><span>轴向磁感应强度分布 B_z(z)</span><b id="hB0">中心 B₀</b></div>
+    <canvas id="bzChart" width="520" height="220"></canvas>
+  </div>
+</section>
+<div class="hint">单指/左键旋转 · 双指/滚轮缩放 · 右键平移 · 触屏友好</div>
+<div class="modal-bg" id="infoModal">
+  <div class="modal">
+    <div class="m-head">
+      <h2>通电螺线管与环形电流三维磁场 · 3D 演示</h2>
+      <button class="btn sm" id="btnCloseInfo">关闭</button>
+    </div>
+    
+  <h3>物理模型与公式</h3>
+  <div class="formula-box">毕奥-萨伐尔定律（三维离散线积分）：
+B(r) = (μ₀ I / 4π) Σ [ Δl_k × (r - r_k) ] / (|r - r_k|² + ε²)^(3/2)
+
+有限长螺线管轴线解析基准（n = N / L）：
+B_z(z) = (μ₀ n I / 2) [ (z+L/2)/√((z+L/2)²+R²) - (z-L/2)/√((z-L/2)²+R²) ]
+单匝圆环轴线：B_z(z) = μ₀ I R² / [ 2 (R² + z²)^(3/2) ]
+亥姆霍兹线圈（间距 d = R）：中心 B₀ = (4/5)^(3/2) μ₀ N_c I / R</div>
+  <h3>测试基准</h3>
+  <ul>
+    <li>螺线管中心 (z=0, ρ=0) 数值积分与解析公式相对误差 &lt; 2%（螺旋倾角修正内）。</li>
+    <li>单匝圆环中心 B_z(0) = μ₀I/(2R)，电流反向时 B_z 严格反号。</li>
+    <li>磁感线由四阶龙格-库塔（RK4）真实积分空间 B 场生成，流向粒子沿 B 方向运动。</li>
+  </ul>
+  <h3>适用条件与能力声明</h3>
+  <ul>
+    <li>适用：稳恒直流电流、真空/空气中低频静磁场教学演示。</li>
+    <li>支持：播放/暂停、复位视角、恢复默认参数、浅/深色背景切换、导出 PNG 截图与 B_z(z) 数据 CSV。</li>
+    <li>不支持：直接导出可编辑 .gewu 矢量图形（作品以安全引用插入画板）。</li>
+  </ul>
+  </div>
+</div>
+<script src="../core/phys-textbook-diagram-data.js" defer></script>
+<script src="../core/phys-spatial-diagram-data.js" defer></script>
+<script src="textbook-diagram-render.js"></script>
+<script src="three-r128.min.js"></script>
+<script src="teaching-scene-3d.js"></script>
+<script>(function(){window.GW3D={createOrbit(e,t,n){const o=Object.assign({radius:10,theta:.75,phi:1.05,minR:3,maxR:30,target:new THREE.Vector3(0,0,0)},n||{}),a={radius:o.radius,theta:o.theta,phi:o.phi,target:o.target.clone()},s={radius:o.radius,theta:o.theta,phi:o.phi,target:o.target.clone()};function apply(){s.phi=Math.max(.08,Math.min(Math.PI-.08,s.phi)),s.radius=Math.max(o.minR,Math.min(o.maxR,s.radius));const t=Math.sin(s.phi);e.position.set(s.target.x+s.radius*t*Math.sin(s.theta),s.target.y+s.radius*Math.cos(s.phi),s.target.z+s.radius*t*Math.cos(s.theta)),e.lookAt(s.target)}function drag(e,t){s.theta-=e*.0075,s.phi-=t*.0075,apply()}apply();const i=new Map;let r=null,c=0,d=0,l=0;t.addEventListener("contextmenu",e=>e.preventDefault()),t.addEventListener("pointerdown",e=>{if(t.setPointerCapture(e.pointerId),i.set(e.pointerId,{x:e.clientX,y:e.clientY}),i.size===1)r=e.button===2||e.shiftKey?"pan":"rot",c=e.clientX,d=e.clientY;else if(i.size===2){r="pinch";const e=Array.from(i.values());l=Math.hypot(e[0].x-e[1].x,e[0].y-e[1].y)}}),t.addEventListener("pointermove",t=>{if(!i.has(t.pointerId))return;if(i.set(t.pointerId,{x:t.clientX,y:t.clientY}),r==="rot"&&i.size===1){const e=t.clientX-c,n=t.clientY-d;c=t.clientX,d=t.clientY,drag(e,n)}else if(r==="pan"&&i.size===1){const n=t.clientX-c,o=t.clientY-d;c=t.clientX,d=t.clientY;const a=(new THREE.Vector3).setFromMatrixColumn(e.matrix,0),i=(new THREE.Vector3).setFromMatrixColumn(e.matrix,1),r=s.radius*.0018;s.target.addScaledVector(a,-n*r).addScaledVector(i,o*r),apply()}else if(r==="pinch"&&i.size===2){const e=Array.from(i.values()),t=Math.hypot(e[0].x-e[1].x,e[0].y-e[1].y);l>0&&t>0&&(s.radius*=l/t,apply()),l=t}});const up=e=>{i.delete(e.pointerId),i.size===0&&(r=null)};return t.addEventListener("pointerup",up),t.addEventListener("pointercancel",up),t.addEventListener("lostpointercapture",up),t.addEventListener("wheel",e=>{e.preventDefault(),s.radius*=Math.exp(e.deltaY*.0011),apply()},{passive:!1}),{state:s,drag,apply,reset(){s.radius=a.radius,s.theta=a.theta,s.phi=a.phi,s.target.copy(a.target),apply()},setView(e,t,n,o){e!=null&&(s.theta=e),t!=null&&(s.phi=t),n!=null&&(s.radius=n),o&&s.target.set(o[0],o[1],o[2]),apply()}}},makeLabel(e,t,n){const o=document.createElement("canvas");o.width=256,o.height=96;const a=o.getContext("2d");a.font='bold 44px "Segoe UI","Microsoft YaHei",sans-serif',a.textAlign="center",a.textBaseline="middle",a.lineWidth=7,a.strokeStyle="rgba(0,0,0,0.45)",a.strokeText(e,128,48),a.fillStyle=t||"#f8fafc",a.fillText(e,128,48);const s=new THREE.CanvasTexture(o);s.needsUpdate=!0;const i=new THREE.SpriteMaterial({map:s,transparent:!0,depthTest:!1}),r=new THREE.Sprite(i),c=n||.9;return r.scale.set(c*2.2,c*.82,1),r.userData.labelText=e,r.userData.updateColor=(t,n)=>{a.clearRect(0,0,256,96),a.strokeStyle=n||"rgba(0,0,0,0.45)",a.strokeText(e,128,48),a.fillStyle=t,a.fillText(e,128,48),s.needsUpdate=!0},r},makeThickArrow(e,t,n,o){const a=new THREE.Group,s=new THREE.MeshStandardMaterial({color:e,roughness:.35,metalness:.15}),i=new THREE.Mesh(new THREE.CylinderGeometry(t||.055,t||.055,1,14),s);i.position.y=.5;const r=new THREE.Mesh(new THREE.ConeGeometry(n||.14,o||.34,16),s);return a.add(i,r),a.userData={mat:s,shaft:i,head:r,headL:o||.34,setVec(e,t){const n=t.length();if(n<1e-4)return a.visible=!1,void 0;a.visible=!0,a.position.copy(e);const o=t.clone().divideScalar(n);a.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),o);const s=Math.min(a.userData.headL,n*.42),c=Math.max(.001,n-s);i.scale.set(1,c,1),i.position.y=c*.5,r.scale.set(1,s/a.userData.headL,1),r.position.y=c+s*.5}},a},downloadBlob(e,t){const n=document.createElement("a"),o=URL.createObjectURL(e);n.href=o,n.download=t,n.click(),setTimeout(()=>URL.revokeObjectURL(o),1500)},exportCanvasPNG(e,t){const n=e.toDataURL("image/png"),o=document.createElement("a");o.href=n,o.download=t,o.click()},initTheme(e){const t=/[?&]theme=light/i.test(location.search)?"light":"dark";let n=t;const apply=t=>{n=t==="light"?"light":"dark",document.documentElement.dataset.theme=n;const o=document.getElementById("btnTheme");o&&(o.textContent=n==="light"?"深色":"浅色"),e&&e(n)};return apply(n),{get:()=>n,set:apply,toggle:()=>apply(n==="dark"?"light":"dark")}}}})(),window.GW_WORK_META={id:"aw-solenoid-field-3d",name:"通电螺线管与环形电流三维磁场 · 3D 演示",subject:"物理",category:"物理 / 电磁学 / 磁场",knowledgePoints:["毕奥-萨伐尔定律","安培定则（右手螺旋定则）","通电螺线管磁场分布","亥姆霍兹线圈匀强区"],keywords:["螺线管","环形电流","亥姆霍兹","三维磁场","磁感线","毕奥-萨伐尔","右手螺旋定则"],applicability:"高中物理选择性必修二（磁场）与大学物理电磁学；稳恒直流电流、真空/空气介质（μ_r ≈ 1）。",parameters:{mode:"线圈构型（solenoid 有限长螺线管 / loop 单匝圆环 / helmholtz 亥姆霍兹线圈）",I:"电流强度 -5 ~ +5 A（正负代表反向）",N:"螺线管匝数 4 ~ 16 匝",L:"螺线管长度 2.0 ~ 7.0 cm",R:"线圈半径 0.8 ~ 2.2 cm",probeZ:"轴向探针位置 -4.5 ~ +4.5 cm",probeR:"径向探针偏移 0 ~ 2.4 cm"},capabilities:{playPause:!0,reset:!0,restoreDefaults:!0,lightDarkTheme:!0,exportPNG:!0,exportDataCSV:!0,unsupported:["不支持直接导出可编辑的 .gewu 矢量对象，仅通过画板作品引用插入"]},previewPreset:{mode:"solenoid",I:2.5,N:10,L:4.4,R:1.25,probeZ:0,probeR:0,theme:"dark"}},function(){const e=1e-7,t=location.hash.slice(1),n=t==="loop"||t==="helmholtz"?t:"solenoid",o={mode:n,I:2.5,N:10,L:4.4,R:1.25,probeZ:0,probeR:0,showLines:!0,showNeedles:!0},a=Object.assign({},o);let s=location.protocol!=="blob:"&&!0,i=0;const r=document.getElementById("gl"),c=new THREE.WebGLRenderer({canvas:r,antialias:!0,preserveDrawingBuffer:!0,powerPreference:"default"});c.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));const d=new THREE.Scene,l=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.1,120),h=GW3D.createOrbit(l,r,{radius:9.8,theta:.72,phi:1.08,minR:4,maxR:24}),m=new THREE.AmbientLight(16777215,.62),u=new THREE.DirectionalLight(16777215,.85);u.position.set(6,9,7);const p=new THREE.DirectionalLight(9684477,.42);p.position.set(-7,-4,-6),d.add(m,u,p);let E=new THREE.GridHelper(12,12,3359061,1976635);const g=window.GWAddGridWatermark(E,12);E.position.y=-2.8,d.add(E);const y=new THREE.Group,f=new THREE.Line((new THREE.BufferGeometry).setFromPoints([new THREE.Vector3(0,0,-5.2),new THREE.Vector3(0,0,5.2)]),new THREE.LineBasicMaterial({color:6583435,transparent:!0,opacity:.6}));y.add(f);const b=GW3D.makeLabel("N 极","#fb7185",.85),M=GW3D.makeLabel("S 极","#38bdf8",.85),w=GW3D.makeLabel("+Z 轴","#94a3b8",.72);w.position.set(0,.45,5.1),y.add(b,M,w),d.add(y);const R=new THREE.Group,T=new THREE.Group,I=new THREE.Group;d.add(R,T,I);const v=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),new THREE.MeshStandardMaterial({color:16096779,emissive:7877903,roughness:.25})),x=GW3D.makeThickArrow(16096779,.055,.14,.34),B=GW3D.makeLabel("探针 B","#fbbf24",.72);d.add(v,x,B);let H=[],L=[];function buildSegments(){H=[];const e=a.R,t=a.L,n=a.N;if(a.mode==="solenoid"){const o=Math.max(160,n*20);for(let a=0;a<o;a++){const s=a/o,i=(a+1)/o,r=s*n*Math.PI*2,c=i*n*Math.PI*2,d=[e*Math.cos(r),e*Math.sin(r),(s-.5)*t],l=[e*Math.cos(c),e*Math.sin(c),(i-.5)*t];H.push({x:.5*(d[0]+l[0]),y:.5*(d[1]+l[1]),z:.5*(d[2]+l[2]),dx:l[0]-d[0],dy:l[1]-d[1],dz:l[2]-d[2]})}}else if(a.mode==="loop"){const t=64;for(let n=0;n<t;n++){const o=n/t*Math.PI*2,a=(n+1)/t*Math.PI*2,s=[e*Math.cos(o),e*Math.sin(o),0],i=[e*Math.cos(a),e*Math.sin(a),0];H.push({x:.5*(s[0]+i[0]),y:.5*(s[1]+i[1]),z:0,dx:i[0]-s[0],dy:i[1]-s[1],dz:0})}}else{const t=56,o=Math.max(1,Math.round(n/2));for(const n of[-e*.5,e*.5])for(let a=0;a<t;a++){const s=a/t*Math.PI*2,i=(a+1)/t*Math.PI*2,r=[e*Math.cos(s),e*Math.sin(s),n],c=[e*Math.cos(i),e*Math.sin(i),n];H.push({x:.5*(r[0]+c[0]),y:.5*(r[1]+c[1]),z:n,dx:(c[0]-r[0])*o,dy:(c[1]-r[1])*o,dz:0})}}}function evalB(t,n,o){const s=a.I;if(Math.abs(s)<1e-6)return[0,0,0];let i=0,r=0,c=0;const d=.045;for(let e=0;e<H.length;e++){const a=H[e],s=t-a.x,l=n-a.y,h=o-a.z,m=s*s+l*l+h*h+d,u=1/(m*Math.sqrt(m));i+=(a.dy*h-a.dz*l)*u,r+=(a.dz*s-a.dx*h)*u,c+=(a.dx*l-a.dy*s)*u}const l=e*s*100;return[i*l,r*l,c*l]}function evalBzAnalytic(e){const t=4e-7*Math.PI,n=a.I,o=a.R*.01,s=a.L*.01,i=e*.01;if(a.mode==="solenoid"){const e=a.N/s,r=(i+s*.5)/Math.hypot(i+s*.5,o),c=(i-s*.5)/Math.hypot(i-s*.5,o);return.5*t*e*n*(r-c)}if(a.mode==="loop")return t*n*o*o/(2*Math.pow(o*o+i*i,1.5));{const e=Math.max(1,Math.round(a.N/2)),s=o*.5,r=t*e*n*o*o/(2*Math.pow(o*o+(i-s)*(i-s),1.5)),c=t*e*n*o*o/(2*Math.pow(o*o+(i+s)*(i+s),1.5));return r+c}}function traceLine(e,t){const n=[new THREE.Vector3(e[0],e[1],e[2])];let o=e[0],a=e[1],s=e[2];const i=.16;for(let r=0;r<90;r++){const c=evalB(o,a,s),d=Math.hypot(c[0],c[1],c[2]);if(d<1e-10)break;const l=t*c[0]/d,h=t*c[1]/d,m=t*c[2]/d,u=evalB(o+.5*i*l,a+.5*i*h,s+.5*i*m),p=Math.hypot(u[0],u[1],u[2]);if(p<1e-10)break;const E=t*u[0]/p,g=t*u[1]/p,y=t*u[2]/p,f=evalB(o+.5*i*E,a+.5*i*g,s+.5*i*y),b=Math.hypot(f[0],f[1],f[2]);if(b<1e-10)break;const M=t*f[0]/b,w=t*f[1]/b,R=t*f[2]/b,T=evalB(o+i*M,a+i*w,s+i*R),I=Math.hypot(T[0],T[1],T[2]);if(I<1e-10)break;const v=t*T[0]/I,x=t*T[1]/I,B=t*T[2]/I;if(o+=i/6*(l+2*E+2*M+v),a+=i/6*(h+2*g+2*w+x),s+=i/6*(m+2*y+2*R+B),Math.hypot(o,a,s)>6.8)break;if(n.push(new THREE.Vector3(o,a,s)),r>8&&Math.hypot(o-e[0],a-e[1],s-e[2])<.24)break}return n}function clearGroup(e){while(e.children.length){const t=e.children[0];e.remove(t),t.geometry&&t.geometry.dispose(),t.material&&t.material.dispose()}}function rebuildScene(){buildSegments(),clearGroup(R),clearGroup(T),clearGroup(I),L=[];const e=new THREE.MeshStandardMaterial({color:15105570,roughness:.28,metalness:.65}),t=a.R,n=a.L,o=a.N;if(a.mode==="solenoid"){const a=[],s=Math.max(180,o*22);for(let e=0;e<=s;e++){const i=e/s,r=i*o*Math.PI*2;a.push(new THREE.Vector3(t*Math.cos(r),t*Math.sin(r),(i-.5)*n))}const i=new THREE.CatmullRomCurve3(a);R.add(new THREE.Mesh(new THREE.TubeGeometry(i,s,.065,8,!1),e))}else if(a.mode==="loop"){const n=new THREE.Mesh(new THREE.TorusGeometry(t,.085,12,64),e);R.add(n)}else for(const a of[-t*.5,t*.5]){const n=new THREE.Mesh(new THREE.TorusGeometry(t,.095,12,64),e);n.position.z=a,R.add(n)}if(Math.abs(a.I)>1e-4){const e=a.I>0?1:-1;for(const n of[0,Math.PI*.5,Math.PI,Math.PI*1.5]){const o=new THREE.Vector3(t*Math.cos(n),t*Math.sin(n),0),a=new THREE.Vector3(-Math.sin(n)*e,Math.cos(n)*e,0).multiplyScalar(.65),s=GW3D.makeThickArrow(16638023,.04,.11,.24);s.userData.setVec(o,a),R.add(s)}}const s=document.documentElement.dataset.theme==="light",i=s?165063:3718648,r=new THREE.MeshBasicMaterial({color:s?223649:8246268}),c=new THREE.ConeGeometry(.08,.24,10);if(a.showLines&&Math.abs(a.I)>1e-4){const e=[0,t*.42,t*.72],n=[0,Math.PI*.5,Math.PI,Math.PI*1.5],o=[[0,0,0]];for(let t=1;t<e.length;t++)for(const a of n)o.push([e[t]*Math.cos(a),e[t]*Math.sin(a),0]);const a=new THREE.LineBasicMaterial({color:i,transparent:!0,opacity:s?.85:.78});for(const t of o){const e=traceLine(t,1),n=traceLine(t,-1).reverse();n.pop();const o=n.concat(e);if(o.length<4)continue;const s=(new THREE.BufferGeometry).setFromPoints(o);T.add(new THREE.Line(s,a));const i=new THREE.CatmullRomCurve3(o);for(let t=0;t<2;t++){const e=new THREE.Mesh(c,r);T.add(e),L.push({mesh:e,curve:i,u:(t*.5+Math.random()*.05)%1})}}}if(a.showNeedles&&Math.abs(a.I)>1e-4){const e=[-3.2,-1.6,0,1.6,3.2],n=[t+.9,-(t+.9)],o=new THREE.ConeGeometry(.075,.28,10),a=new THREE.MeshStandardMaterial({color:16007006,roughness:.3}),s=new THREE.MeshStandardMaterial({color:3718648,roughness:.3});for(const t of e)for(const e of n){const n=evalB(0,e,t),i=Math.hypot(n[0],n[1],n[2]);if(i<1e-10)continue;const r=new THREE.Vector3(n[0]/i,n[1]/i,n[2]/i),c=new THREE.Group,d=new THREE.Mesh(o,a);d.position.y=.14;const l=new THREE.Mesh(o,s);l.rotation.x=Math.PI,l.position.y=-.14,c.add(d,l),c.position.set(0,e,t),c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),r),I.add(c)}}const d=a.mode==="solenoid"?n*.5+.75:a.mode==="helmholtz"?t*.5+.85:1.15;b.visible=M.visible=Math.abs(a.I)>1e-4,a.I>=0?(b.position.set(0,t+.45,d),M.position.set(0,t+.45,-d)):(b.position.set(0,t+.45,-d),M.position.set(0,t+.45,d)),updateProbeAndChart()}function updateProbeAndChart(){const e=0,t=a.probeR,n=a.probeZ;v.position.set(e,t,n),B.position.set(e,t+.45,n);const o=evalB(e,t,n),s=Math.hypot(o[0],o[1],o[2]),i=evalBzAnalytic(n),r=s>1e-9?Math.min(2.2,Math.max(.55,Math.log10(s*1e6+1)*.55)):0,c=s>1e-9?new THREE.Vector3(o[0]/s*r,o[1]/s*r,o[2]/s*r):new THREE.Vector3;x.userData.setVec(v.position,c),document.getElementById("hB").textContent=(s*1e3).toFixed(3)+" mT",document.getElementById("hBa").textContent=(i*1e3).toFixed(3)+" mT",document.getElementById("hComp").textContent=(o[2]*1e3).toFixed(2)+" / "+(o[1]*1e3).toFixed(2)+" mT",document.getElementById("hPole").textContent=Math.abs(a.I)<1e-4?"无电流 (B=0)":a.I>0?"+Z 为 N 极":"-Z 为 N 极",document.getElementById("hB0").textContent="B₀="+(evalBzAnalytic(0)*1e3).toFixed(3)+" mT";const d=document.getElementById("bzChart"),l=d.getContext("2d"),h=d.width,m=d.height,u=document.documentElement.dataset.theme==="light";l.fillStyle=u?"#f8fafc":"#091020",l.fillRect(0,0,h,m);const p=90,E=[],g=[],y=[];let f=1e-6;for(let a=0;a<=p;a++){const e=-4.5+9*(a/p),t=evalB(0,0,e)[2]*1e3,n=evalBzAnalytic(e)*1e3;E.push(e),g.push(t),y.push(n),f=Math.max(f,Math.abs(t),Math.abs(n))}const b=36,M=12,w=14,R=22,xOf=e=>b+(e+4.5)/9*(h-b-M),yOf=e=>w+(.5-e/(f*1.15)*.48)*(m-w-R);l.strokeStyle=u?"#cbd5e1":"#1e293b",l.lineWidth=1,l.beginPath(),l.moveTo(b,yOf(0)),l.lineTo(h-M,yOf(0)),l.stroke(),l.beginPath(),l.moveTo(xOf(0),w),l.lineTo(xOf(0),m-R),l.stroke(),l.strokeStyle=u?"#059669":"#34d399",l.lineWidth=2,l.setLineDash([5,4]),l.beginPath(),y.forEach((e,t)=>{const n=xOf(E[t]),o=yOf(e);t?l.lineTo(n,o):l.moveTo(n,o)}),l.stroke(),l.setLineDash([]),l.strokeStyle=u?"#0284c7":"#38bdf8",l.lineWidth=2.5,l.beginPath(),g.forEach((e,t)=>{const n=xOf(E[t]),o=yOf(e);t?l.lineTo(n,o):l.moveTo(n,o)}),l.stroke();const T=xOf(a.probeZ),I=yOf(evalB(0,0,a.probeZ)[2]*1e3);l.fillStyle="#f59e0b",l.beginPath(),l.arc(T,I,5,0,Math.PI*2),l.fill(),l.fillStyle=u?"#475569":"#94a3b8",l.font="18px sans-serif",l.fillText("z(cm)",h-54,m-5),l.fillText("实线:数值  虚线:解析",b+4,15)}const k=GW3D.initTheme(e=>{const t=e==="light";d.background=new THREE.Color(t?16054267:725280),d.remove(E),E.geometry.dispose(),E.material.dispose(),E=new THREE.GridHelper(12,12,t?9741240:3359061,t?14870768:1976635),E.add(g),E.position.y=-2.8,d.add(E),w.userData.updateColor(t?"#334155":"#94a3b8",t?"rgba(255,255,255,0.8)":"rgba(0,0,0,0.5)"),b.userData.updateColor(t?"#e11d48":"#fb7185",t?"rgba(255,255,255,0.85)":"rgba(0,0,0,0.5)"),M.userData.updateColor(t?"#0284c7":"#38bdf8",t?"rgba(255,255,255,0.85)":"rgba(0,0,0,0.5)"),B.userData.updateColor(t?"#b45309":"#fbbf24",t?"rgba(255,255,255,0.85)":"rgba(0,0,0,0.5)"),rebuildScene()});function syncUI(){document.querySelectorAll("#modeSeg .btn").forEach(e=>e.classList.toggle("on",e.dataset.mode===a.mode)),document.getElementById("sI").value=a.I,document.getElementById("vI").textContent=(a.I>=0?"+":"")+a.I.toFixed(1)+" A",document.getElementById("sN").value=a.N,document.getElementById("vN").textContent=a.N+" 匝",document.getElementById("sL").value=a.L,document.getElementById("vL").textContent=a.L.toFixed(1)+" cm",document.getElementById("sR").value=a.R,document.getElementById("vR").textContent=a.R.toFixed(2)+" cm",document.getElementById("sPZ").value=a.probeZ,document.getElementById("vPZ").textContent=a.probeZ.toFixed(2)+" cm",document.getElementById("sPR").value=a.probeR,document.getElementById("vPR").textContent=a.probeR.toFixed(2)+" cm",document.getElementById("cLines").checked=a.showLines,document.getElementById("cNeedles").checked=a.showNeedles}document.querySelectorAll("#modeSeg .btn").forEach(e=>e.addEventListener("click",()=>{a.mode=e.dataset.mode,syncUI(),rebuildScene()}));const bindRange=(e,t,n)=>document.getElementById(e).addEventListener("input",e=>{a[t]=parseFloat(e.target.value),syncUI(),n?rebuildScene():updateProbeAndChart()});function resize(){const e=c.domElement.parentElement,t=Math.max(1,e&&e.clientWidth||innerWidth),n=Math.max(1,e&&e.clientHeight||innerHeight);l.aspect=t/n,l.updateProjectionMatrix(),c.setSize(t,n,!1)}bindRange("sI","I",!0),bindRange("sN","N",!0),bindRange("sL","L",!0),bindRange("sR","R",!0),bindRange("sPZ","probeZ",!1),bindRange("sPR","probeR",!1),document.getElementById("cLines").addEventListener("change",e=>{a.showLines=e.target.checked,rebuildScene()}),document.getElementById("cNeedles").addEventListener("change",e=>{a.showNeedles=e.target.checked,rebuildScene()}),document.getElementById("btnPanel").addEventListener("click",()=>document.getElementById("panel").classList.toggle("collapsed")),document.getElementById("btnPlay").addEventListener("click",()=>{s=!s;const e=document.getElementById("btnPlay");e.textContent=s?"暂停":"播放",e.classList.toggle("on",s)}),document.getElementById("btnReset").addEventListener("click",()=>{i=0,h.reset()}),document.getElementById("btnDefaults").addEventListener("click",()=>{Object.assign(a,o),syncUI(),rebuildScene(),h.reset()}),document.getElementById("btnTheme").addEventListener("click",()=>k.toggle()),document.getElementById("btnPNG").addEventListener("click",()=>{c.render(d,l),GW3D.exportCanvasPNG(r,"solenoid-field-3d.png")}),document.getElementById("btnData").addEventListener("click",()=>{const e=["z_cm,Bz_biot_savart_mT,Bz_analytic_mT"];for(let t=-4.5;t<=4.501;t+=.25)e.push([t.toFixed(2),(evalB(0,0,t)[2]*1e3).toFixed(5),(evalBzAnalytic(t)*1e3).toFixed(5)].join(","));GW3D.downloadBlob(new Blob([e.join("\n")],{type:"text/csv;charset=utf-8"}),"solenoid-Bz-profile.csv")}),document.getElementById("btnInfo").addEventListener("click",()=>document.getElementById("infoModal").classList.add("open")),document.getElementById("btnCloseInfo").addEventListener("click",()=>document.getElementById("infoModal").classList.remove("open")),window.addEventListener("resize",resize),resize(),syncUI();let P=performance.now();const G=new THREE.Vector3(0,1,0);function loop(e){requestAnimationFrame(loop);const t=Math.max(0,Math.min(.05,(e-P)*.001));if(P=e,s&&L.length){i+=t;for(const e of L){e.u=(e.u+t*.18)%1;const n=e.curve.getPointAt(e.u),o=e.curve.getTangentAt(e.u);e.mesh.position.copy(n),e.mesh.quaternion.setFromUnitVectors(G,o)}}c.render(d,l)}requestAnimationFrame(loop),window.GW_WORK_API={orbit:(e,t)=>h.drag(e,t),view:()=>({theta:h.state.theta,phi:h.state.phi,radius:h.state.radius}),getMeta:()=>window.GW_WORK_META,getState:()=>Object.assign({},a,{playing:s,theme:k.get()}),setState(e){Object.assign(a,e||{}),syncUI(),rebuildScene()},setTheme:e=>k.set(e),reset:()=>{i=0,h.reset()},restoreDefaults:()=>{Object.assign(a,o),syncUI(),rebuildScene(),h.reset()},togglePlay:()=>document.getElementById("btnPlay").click(),exportPNG:()=>(c.render(d,l),r.toDataURL("image/png"))}}();</script>
+<script src="sim-3d-unified.js"></script>
+<script src="../core/math-spatial-diagram-data.js" defer></script>
+<script src="../courseware/courseware-client.js"></script>
+<script src="standalone-figure-scene.js" defer></script>
+</body>
+</html>

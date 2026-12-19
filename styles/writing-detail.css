@@ -1,0 +1,45 @@
+#writing-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.writing-detail-panel {
+  position: absolute;
+  top: max(66px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--r-panel, 12px);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--pop-bg, #fff);
+  box-shadow: var(--sh-2);
+}
+.writing-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 4px 3px 12px;
+  font: 600 14px var(--font, sans-serif);
+  white-space: nowrap;
+  cursor: default;
+}
+.writing-detail-bar button { min-width: 50px; min-height: 44px; }
+.writing-detail-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+#writing-detail[data-mode="window"] .writing-detail-panel {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 24px));
+}
+.writing-detail-lens {
+  display: block;
+  width: 100%;
+  height: min(240px, 38vh);
+  touch-action: none;
+}

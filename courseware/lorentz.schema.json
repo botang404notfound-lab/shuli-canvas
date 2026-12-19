@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "洛伦兹力实验台 v1 状态",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "params",
+    "view",
+    "playing"
+  ],
+  "properties": {
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theta",
+        "speed",
+        "field",
+        "charge",
+        "split",
+        "planes"
+      ],
+      "properties": {
+        "theta": {
+          "title": "速度与磁场夹角 θ",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 180,
+          "default": 90
+        },
+        "speed": {
+          "title": "速度 v",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "multipleOf": 0.1,
+          "default": 3
+        },
+        "field": {
+          "title": "磁感应强度 B",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "multipleOf": 0.1,
+          "default": 1
+        },
+        "charge": {
+          "title": "电荷 q",
+          "type": "integer",
+          "enum": [
+            1,
+            -1
+          ],
+          "default": 1
+        },
+        "split": {
+          "title": "速度分解",
+          "type": "boolean",
+          "default": false
+        },
+        "planes": {
+          "title": "参考平面",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yaw",
+        "pitch",
+        "zoom"
+      ],
+      "properties": {
+        "yaw": {
+          "type": "number",
+          "default": -0.72
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -1.5,
+          "maximum": 1.5,
+          "default": -0.4
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 3,
+          "default": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["3d", "front", "side", "top"],
+          "default": "3d"
+        }
+      }
+    },
+    "playing": {
+      "type": "boolean",
+      "enum": [
+        false
+      ],
+      "default": false
+    }
+  }
+}

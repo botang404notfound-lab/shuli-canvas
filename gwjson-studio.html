@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>图元工坊 · 数理无限画布</title>
+<link rel="stylesheet" href="styles/gwjson-studio.css">
+<link rel="stylesheet" href="styles/gwjson-properties.css">
+<link rel="stylesheet" href="styles/gwjson-library.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#087f70"/><path d="M6 23 14 8l8 15Z" stroke="white" stroke-width="2" fill="none"/><circle cx="21" cy="16" r="5.5" fill="#92f0ce"/></svg>图元工坊</div>
+  <input id="name" aria-label="作品名称" maxlength="80" autocomplete="off">
+  <button id="undo" data-icon="undo" title="撤销 (Ctrl+Z)"></button><button id="redo" data-icon="redo" title="重做 (Ctrl+Y)"></button>
+  <div class="spacer"></div>
+  <button id="library" class="line" data-icon="library">素材库</button>
+  <button id="templates" data-icon="templates">模板</button>
+  <button id="import" data-icon="import">导入 JSON</button><input type="file" id="file" accept=".json,.gwjson" hidden>
+  <button id="source" data-icon="code">源码</button>
+  <button id="export" class="line" data-icon="export">导出 JSON</button>
+  <button id="send" class="primary">插入白板</button>
+  <button id="close" hidden data-icon="close" title="关闭编辑器"></button>
+</header>
+<main>
+  <aside class="left">
+    <div class="section"><strong>绘图工具</strong><button id="new" data-icon="plus">新建</button></div>
+    <div id="tools"></div>
+    <div class="section layers"><strong>图层 <small id="count"></small></strong>
+    <button id="up" data-icon="up" title="上移一层"></button><button id="down" data-icon="down" title="下移一层"></button></div>
+    <div id="layers"></div>
+    <button id="help" data-icon="help">创作指南与 AI 提示词</button>
+  </aside>
+  <section class="workspace">
+    <div class="bar">
+      <button id="duplicate" data-icon="duplicate" title="复制图层 (Ctrl+D)">复制</button>
+      <button id="delete" data-icon="delete" title="删除图层 (Delete)">删除</button>
+      <div class="spacer"></div>
+      <button id="grid" data-icon="grid" aria-pressed="false">网格</button>
+      <button id="dark" data-icon="dark" aria-pressed="true">深色模式</button>
+    </div>
+    <div class="desk">
+      <div class="meta"><span id="dimensions"></span><span id="coords"></span></div>
+      <div id="fit"><canvas id="stage" tabindex="0" aria-label="图元画布，可点选、拖动，用方向键微调"></canvas></div>
+      <div id="hint"></div>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary" title="播放 (空格)" data-icon="play"></button>
+      <button id="reset" data-icon="reset" title="回到起点"></button>
+      <span id="clock"></span><input id="time" aria-label="播放进度" type="range" min="0" step="any">
+      <select id="rate" aria-label="播放倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+      <button id="loop" title="循环播放" data-icon="loop"></button>
+    </div>
+  </section>
+  <aside id="props" aria-label="图元属性和动画"></aside>
+</main>
+<dialog id="modal" aria-labelledby="heading">
+  <div class="row"><h1 id="heading"></h1><form method="dialog"><button title="关闭" data-icon="close"></button></form></div>
+  <div id="content"></div><div id="issue" role="alert"></div><div class="row" id="actions"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="core/gwjson-engine.js"></script>
+<script src="core/gwjson-stage.js"></script>
+<script src="core/gwjson-properties.js"></script>
+<script src="core/gwjson-bridge.js"></script>
+<script src="core/gwjson-templates.js"></script>
+<script src="core/gwjson-library.js"></script>
+<script src="core/gwjson-studio.js"></script>
+</body></html>

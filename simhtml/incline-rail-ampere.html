@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>倾斜导轨通电金属杆 · 3D</title>
+<link rel="stylesheet" href="dark-fix.css">
+<style>
+  :root {
+    color-scheme: dark;
+    accent-color: var(--u-accent);
+  }
+  html.gw-sim-light, html[data-theme="light"] {
+    color-scheme: light;
+    accent-color: var(--u-accent);
+  }
+  #stage {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  #space { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; }
+  #space.is-orbit { cursor: grab; }
+  #space.is-orbit:active { cursor: grabbing; }
+  #stage > [hidden], #panel [hidden] { display: none !important; }
+  #panel :is(button, input, summary):focus-visible, #space:focus-visible {
+    outline: 2px solid var(--u-accent);
+    outline-offset: -2px;
+  }
+  #panel details > summary { cursor: pointer; }
+  #panel details[open] > summary { margin-bottom: 7px; }
+  @media (max-width: 600px) {
+    #app { flex-direction: column; }
+    #panel {
+      width: 100% !important;
+      flex: 0 1 auto !important;
+      max-height: 50%;
+      border-left: 0 !important;
+      border-top: 2px solid var(--u-border) !important;
+    }
+  }
+  #scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    --ink: #eef4fc;
+    --ink-soft: #9bb0ca;
+    --rail: #d8e3f2;
+    --rail-shadow: #637892;
+    --dashed: #8da2bd;
+    --paper: #05080f;
+    --card-bg: rgba(14, 22, 36, 0.72);
+    --card-bd: rgba(96, 128, 168, 0.42);
+    --field: #5cd9ee;
+    --curr: #65d99e;
+    --force: #ff8178;
+    --gravity: #c9a6ff;
+    --normal: #79baff;
+    --net: #ffba70;
+    --ok: #38e0a8;
+    --warn: #ffbe55;
+    --danger: #ff6b7c;
+    --rod-c0: #6b5224;
+    --rod-c1: #b58d3e;
+    --rod-c2: #fff1be;
+    --rod-c3: #dfb962;
+    --rod-c4: #765824;
+    --rod-stroke: #3c2b10;
+    --slope-fill: rgba(105, 138, 179, 0.14);
+  }
+  html.gw-sim-light #scene, html[data-theme="light"] #scene {
+    --ink: #1b2433;
+    --ink-soft: #54657a;
+    --rail: #232a35;
+    --rail-shadow: #8592a2;
+    --dashed: #5d6a79;
+    --paper: #ffffff;
+    --card-bg: #f8fafd;
+    --card-bd: #cbd5e1;
+    --field: #007f94;
+    --curr: #198056;
+    --force: #c73b39;
+    --gravity: #7655b6;
+    --normal: #2066ad;
+    --net: #9a581b;
+    --ok: #0b8a62;
+    --warn: #b86a00;
+    --danger: #c92a42;
+    --rod-c0: #6e5525;
+    --rod-c1: #b08b43;
+    --rod-c2: #fff2c6;
+    --rod-c3: #dcc07c;
+    --rod-c4: #7a5c28;
+    --rod-stroke: #463517;
+    --slope-fill: rgba(51, 88, 135, 0.08);
+  }
+  .sym {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
+    fill: var(--ink);
+  }
+  .roman {
+    font-family: "Times New Roman", "SimSun", "Songti SC", serif;
+    fill: var(--ink);
+  }
+  .ui-label {
+    font-family: var(--u-sans);
+    fill: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sub-card {
+    fill: var(--card-bg);
+    stroke: var(--card-bd);
+    stroke-width: 1.2;
+    rx: 12;
+  }
+  .drag-rod { cursor: grab; }
+  .drag-rod:active { cursor: grabbing; }
+  .drag-field { cursor: grab; }
+  .drag-field:active { cursor: grabbing; }
+
+  /* 右侧参数面板局部微调（遵循 sim-unified.css 令牌） */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .view-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #panel .view-grid button { padding-inline: 3px; }
+  #panel button {
+    white-space: nowrap;
+    font-size: 12.5px;
+    padding: 6px 8px;
+  }
+  #panel button[aria-pressed="true"] {
+    background: var(--u-primary) !important;
+    border-color: var(--u-accent) !important;
+    color: #ffffff !important;
+  }
+  .btn-row3 {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr 0.8fr;
+    gap: 6px;
+  }
+  .ctrl-item {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+  .ctrl-item:last-child { margin-bottom: 0; }
+  .ctrl-item label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--u-text);
+  }
+  .ctrl-item output {
+    color: var(--u-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .ctrl-item input[type="range"] {
+    width: 100%;
+    margin: 2px 0;
+    cursor: pointer;
+  }
+  .ctrl-sub {
+    font-size: 11px;
+    color: var(--u-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .ctrl-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .chk-list {
+    display: grid;
+    gap: 6px;
+  }
+  .chk-list label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--u-text);
+    cursor: pointer;
+  }
+  .chk-list input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    flex: none;
+  }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--u-border);
+    background: var(--u-ctrl);
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .status-pill[data-state="eq"] { border-color: #2ee6c5; color: #2ee6c5; }
+  .status-pill[data-state="up"] { border-color: #58b8ff; color: #58b8ff; }
+  .status-pill[data-state="down"] { border-color: #ffbe55; color: #ffbe55; }
+  .status-pill[data-state="lift"] { border-color: #ff6e93; color: #ff6e93; }
+  html.gw-sim-light .status-pill[data-state="eq"] { border-color: #0b8a62; color: #0b8a62; }
+  html.gw-sim-light .status-pill[data-state="up"] { border-color: #0284c7; color: #0284c7; }
+  html.gw-sim-light .status-pill[data-state="down"] { border-color: #b86a00; color: #b86a00; }
+  html.gw-sim-light .status-pill[data-state="lift"] { border-color: #c92a42; color: #c92a42; }
+
+  .kv-list {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--u-muted);
+  }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .kv-row output {
+    color: var(--u-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .formula-box {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid var(--u-border);
+    font: 12.5px/1.55 var(--u-sans);
+    color: var(--u-muted);
+  }
+  .formula-box .math {
+    font-family: var(--u-math);
+    color: var(--u-text);
+    font-size: 13.5px;
+  }
+  .tip-note {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--u-muted);
+    margin: 5px 0 0;
+  }
+  @media (max-width: 640px) { #bar span { display: none; } }
+  @media (pointer: coarse) {
+    #panel button, #panel input[type="range"] { min-height: 44px; }
+    #panel label { touch-action: manipulation; }
+  }
+</style>
+<link rel="stylesheet" href="apparatus-figure-scene.css">
+</head>
+<body>
+<header id="bar" class="u-bar"><b>倾斜导轨通电金属杆</b><span>图 1–6 · 安培力平衡</span><button type="button" id="panel-toggle" aria-controls="panel" aria-expanded="true">收起参数</button></header>
+<main id="app">
+  <div id="stage" class="gw-stage-brand-anchor">
+    <span class="gw-stage-brand" aria-hidden="true">数理无限画布</span>
+    <canvas id="space" tabindex="0" aria-label="金属杆三维场景。拖动或按方向键旋转，滚轮、双指或加减键缩放，Home 恢复视角。" hidden></canvas>
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="scene-title">
+      <title id="scene-title">人教版选必二图 1-6：倾斜光滑导轨上通电金属杆的平衡与动态受力分析</title>
+      <defs>
+        <linearGradient id="rodGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6b5122"/>
+          <stop offset="22%" stop-color="#bd9642"/>
+          <stop offset="46%" stop-color="#fff1be"/>
+          <stop offset="72%" stop-color="#e0bc66"/>
+          <stop offset="100%" stop-color="#765824"/>
+        </linearGradient>
+        <marker id="mkRes" markerWidth="9" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.8 L8.5 4 L0 7.2 L2.2 4 Z" fill="var(--ink)"/>
+        </marker>
+        <marker id="mkB" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L9.5 4 L0 7.3 L2.4 4 Z" fill="var(--field)"/>
+        </marker>
+        <marker id="mkI" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L9.5 4 L0 7.3 L2.4 4 Z" fill="var(--curr)"/>
+        </marker>
+        <marker id="mkF" markerWidth="11" markerHeight="9" refX="9.2" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L10.5 4.5 L0 8.3 L2.6 4.5 Z" fill="var(--force)"/>
+        </marker>
+        <marker id="mkG" markerWidth="11" markerHeight="9" refX="9.2" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L10.5 4.5 L0 8.3 L2.6 4.5 Z" fill="var(--gravity)"/>
+        </marker>
+        <marker id="mkN" markerWidth="11" markerHeight="9" refX="9.2" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L10.5 4.5 L0 8.3 L2.6 4.5 Z" fill="var(--normal)"/>
+        </marker>
+        <marker id="mkNet" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0.7 L9.5 4 L0 7.3 L2.4 4 Z" fill="var(--net)"/>
+        </marker>
+      </defs>
+
+      <!-- 左侧：教材斜视图（图 1-6） -->
+      <g id="obliqueView">
+        <rect class="sub-card" x="14" y="16" width="572" height="468"/>
+        <text id="obliqueTitle" class="ui-label" x="32" y="42">教材斜视图 · 拖动金属杆 ab 调节位置</text>
+
+        <g id="obFieldBack"></g>
+        <g id="obRails" stroke="var(--rail)" stroke-linecap="round" fill="none"></g>
+        <g id="obAngles"></g>
+        <g id="obCircuit"></g>
+        <g id="obCurrent"></g>
+
+        <g id="obRodGroup" class="drag-rod" tabindex="0" role="slider" aria-label="金属杆沿导轨位置" aria-valuemin="14" aria-valuemax="86" aria-valuenow="62">
+          <g id="obRodShape"></g>
+          <text id="lblA" class="sym" font-size="25" text-anchor="end">a</text>
+          <text id="lblB" class="sym" font-size="25" text-anchor="start">b</text>
+          <path id="obRodHit" fill="transparent" stroke="transparent" stroke-width="26"/>
+        </g>
+
+        <g id="obForces"></g>
+        <g id="obFieldFront"></g>
+
+        <text class="roman" x="300" y="460" font-size="23" text-anchor="middle">图 1–6</text>
+      </g>
+
+      <!-- 右侧：侧视受力剖面图 + 动态矢量三角形 -->
+      <g id="sideView">
+        <!-- 上半：侧视受力剖面 -->
+        <rect class="sub-card" x="606" y="16" width="480" height="366"/>
+        <text class="ui-label" x="624" y="42">侧视受力图（沿 b → a 观察）· 拖动青色圆环旋转 B</text>
+        <g id="sideFieldLines"></g>
+        <g id="sideSlope"></g>
+        <g id="sideDecomp"></g>
+        <g id="sideVectors"></g>
+        <g id="sideRod"></g>
+        <g id="sideFieldHandle" class="drag-field" tabindex="0" role="slider" aria-label="磁场方向偏角 β" aria-valuemin="-55" aria-valuemax="115" aria-valuenow="30">
+          <line id="bMainLine" stroke="var(--field)" stroke-width="2.6" marker-end="url(#mkB)"/>
+          <circle id="bHandleRing" r="11" fill="var(--field)" fill-opacity="0.16" stroke="var(--field)" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <circle id="bHandleDot" r="4" fill="var(--field)"/>
+          <text id="bMainLbl" class="sym" font-size="21" fill="var(--field)" font-weight="700">B</text>
+        </g>
+        <text id="sideLiftBadge" class="ui-label" x="1068" y="42" text-anchor="end" fill="var(--danger)"></text>
+
+        <!-- 下半：动态平衡矢量三角形 -->
+        <rect class="sub-card" x="606" y="396" width="480" height="208"/>
+        <text class="ui-label" x="624" y="422">动态平衡矢量三角形（mg · N · F安）</text>
+        <g id="triGroup"></g>
+      </g>
+    </svg>
+  </div>
+
+  <aside id="panel" class="u-panel" data-u-panel aria-label="仿真参数">
+    <section class="u-group">
+      <h2 class="u-group-t">观察视图</h2>
+      <div class="preset-grid view-grid" role="group" aria-label="观察视图">
+        <button type="button" data-view="space">空间 3D</button>
+        <button type="button" data-view="oblique">教材斜视</button>
+        <button type="button" data-view="section">正视受力</button>
+        <button type="button" data-view="top">俯视</button>
+        <button type="button" data-view="front">正投影</button>
+        <button type="button" id="resetView">恢复 3D 视角</button>
+      </div>
+    </section>
+    <section class="u-group">
+    <h2 class="u-group-t">讲解步骤</h2>
+    <div class="preset-grid" role="group" aria-label="题问预设">
+      <button type="button" data-preset="q1" aria-pressed="true">① B 最小</button>
+      <button type="button" data-preset="q2_bal">② 调大 I₂</button>
+      <button type="button" data-preset="q2_unbal">转竖直 · 失衡</button>
+      <button type="button" data-preset="float">临界悬浮</button>
+      <button type="button" data-preset="textbook">教材原图</button>
+    </div>
+
+    <div class="btns btn-row3">
+      <button type="button" id="btnPlay" class="primary">▶ 释放</button>
+      <button type="button" id="btnBalance" title="按当前 B 与 β 计算并调到平衡电流">调平 I</button>
+      <button type="button" id="btnReset">复位</button>
+    </div>
+    <div class="status-pill" id="statusPill" data-state="eq">
+      <span id="statusText"></span><span id="statusAcc"></span>
+    </div>
+    </section>
+
+    <section class="u-group">
+    <h2 class="u-group-t">实验参数</h2>
+    <div class="ctrl-item">
+      <label for="inAlpha">导轨倾角 α <output id="outAlpha" for="inAlpha"></output></label>
+      <input id="inAlpha" type="range" min="15" max="55" step="1" value="30">
+    </div>
+    <div class="ctrl-item">
+      <label for="inBeta">磁场偏角 β <output id="outBeta" for="inBeta"></output></label>
+      <input id="inBeta" type="range" min="-55" max="115" step="1" value="30">
+      <div class="ctrl-sub"><span id="betaDesc">垂直导轨平面斜向上</span><span>竖直 0°</span></div>
+    </div>
+    <div class="ctrl-item">
+      <label for="inB">磁感应强度 B <output id="outB" for="inB"></output></label>
+      <input id="inB" type="range" min="0" max="2.5" step="0.01" value="0.98">
+    </div>
+    <div class="ctrl-item">
+      <label for="inI">回路电流 I（b→a） <output id="outI" for="inI"></output></label>
+      <input id="inI" type="range" min="0" max="6" step="0.01" value="2.00">
+    </div>
+    <div class="ctrl-item">
+      <label for="inRod">金属杆位置 <output id="outRod" for="inRod"></output></label>
+      <input id="inRod" type="range" min="14" max="86" step="1" value="62">
+    </div>
+    <details>
+      <summary>质量与导轨间距</summary>
+      <div class="ctrl-grid2">
+      <div class="ctrl-item">
+        <label for="inM">质量 m <output id="outM" for="inM"></output></label>
+        <input id="inM" type="range" min="0.1" max="1.0" step="0.05" value="0.20">
+      </div>
+      <div class="ctrl-item">
+        <label for="inL">导轨宽 l <output id="outL" for="inL"></output></label>
+        <input id="inL" type="range" min="0.2" max="1.2" step="0.05" value="0.50">
+      </div>
+      </div>
+    </details>
+    </section>
+    <section class="u-group">
+    <h2 class="u-group-t">辅助显示</h2>
+    <div class="chk-list">
+      <label><input id="chkField" type="checkbox" checked> 显示匀强磁场 B 与电流 I</label>
+      <label><input id="chkForces" type="checkbox" checked> 显示受力矢量（G、N、F安）</label>
+      <label><input id="chkDecomp" type="checkbox"> 显示正交分解与沿轨合力</label>
+    </div>
+    </section>
+
+    <section class="u-group readout">
+      <h2 class="u-group-t">实时读数</h2>
+      <div class="kv-list">
+        <div class="kv-row"><span>最小磁场 B<sub>min</sub>（按 I₁）</span><output id="valBmin"></output></div>
+        <div class="kv-row"><span>第(2)问平衡电流 I₂</span><output id="valI2"></output></div>
+        <div class="kv-row"><span>安培力 F<sub>安</sub> = BIl</span><output id="valFa"></output></div>
+        <div class="kv-row"><span>导轨支持力 N</span><output id="valN"></output></div>
+        <div class="kv-row"><span>沿轨合力 F<sub>合</sub></span><output id="valFnet"></output></div>
+      </div>
+      <div class="formula-box">
+        <div>① <span class="math"><i>B</i><sub>min</sub> = <i>mg</i> sin <i>α</i> / (<i>I</i><sub>1</sub><i>l</i>)</span>（垂直导轨向上）</div>
+        <div>② <span class="math"><i>I</i><sub>2</sub> = <i>I</i><sub>1</sub> / cos <i>α</i></span>（<i>B</i> 不变改竖直向上）</div>
+        <p class="tip-note" id="teachNote"></p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script src="../core/kit.js"></script>
+<script src="../core/typo.js"></script>
+<script src="../core/ampere-rails.js"></script>
+<script src="three-r128.min.js"></script>
+<script src="teaching-scene-3d.js"></script>
+<script src="incline-rail-ampere-3d.js"></script>
+<script>(()=>{"use strict";const t="http://www.w3.org/2000/svg",e=9.8,$=t=>document.getElementById(t),clamp=(t,e,a)=>Math.max(e,Math.min(a,t)),deg=t=>t*Math.PI/180,fmt=(t,e=2)=>Number(t).toFixed(e),a=$("scene"),n=$("space"),r=[...document.querySelectorAll("[data-view]")];let o="space",i=window.createInclineRail3D(n,()=>{i=null,chooseView("oblique")});const s={alpha:$("inAlpha"),beta:$("inBeta"),B:$("inB"),I:$("inI"),m:$("inM"),l:$("inL")},l={field:$("chkField"),forces:$("chkForces"),decomp:$("chkDecomp")},c=[...document.querySelectorAll("[data-preset]")],d={alpha:30,beta:30,B:.98,I:2,I1Ref:2,m:.2,l:.5,s:.62,v:0,lift:0,vLift:0,running:!1,preset:"q1",lastTs:0,raf:0};function el(e,a={},n=null){const r=document.createElementNS(t,e);for(const[t,o]of Object.entries(a))r.setAttribute(t,String(o));return n&&n.appendChild(r),r}function physics(){const t=deg(d.alpha),a=deg(d.beta),n=d.m*e,r=d.B*d.I*d.l,o=r*Math.cos(a-t),i=r*Math.sin(a-t),s=n*Math.sin(t),l=n*Math.cos(t),c=l-i,h=c<-.001,f=Math.max(0,c),p=o-s,u=p/d.m,k=h?-c/d.m:0,y=d.I1Ref>1e-4&&d.l>1e-4?n*Math.sin(t)/(d.I1Ref*d.l):0,x=d.I1Ref/Math.cos(t),m=Math.cos(a-t),b=m>.03&&Math.cos(a)>=-.001,v=b?n*Math.sin(t)/m:1/0,M=b&&d.B>1e-4&&d.l>1e-4?v/(d.B*d.l):1/0;return{a:t,b:a,G:n,Fa:r,FaPar:o,FaPerp:i,GPar:s,GPerp:l,Nraw:c,N:f,lifted:h,FnetPar:p,accPar:u,accPerp:k,Bmin:y,I2:x,canBalance:b,FaEq:v,IEq:M}}function betaSemantic(t,e){if(Math.abs(t-e)<=1.5)return"垂直导轨平面斜向上（B 最小）";if(Math.abs(t)<=1.5)return"竖直向上（第 2 问方向）";if(Math.abs(t-90)<=1.5)return"水平向左（F安 竖直向上）";if(t>90)return"向左下方倾斜（无法平衡）";if(t<e-90)return"斜向右下方（无上推分量）";if(t>e)return"偏导轨法线左侧（F安 向上提）";if(t>0)return"介于竖直与导轨法线之间";return"向竖直右侧偏斜（F安 向下压）"}let h=null;function renderOblique(t){const e=l.field.checked,a=l.forces.checked,n=300,r=254,o=306,i=210,s=deg(31),c=Math.cos(t.a),f=-Math.sin(t.a),p=Math.cos(s),u=Math.sin(s),k=o*c,y=o*f,x=i*p,m=i*u,b=[0,0],v=[k,y],M=[x,m],w=[k+x,y+m],g=Math.min(b[0],v[0],M[0],w[0]),A=Math.max(b[0],v[0],M[0],w[0]),F=Math.min(b[1],v[1],M[1],w[1]),I=Math.max(b[1],v[1],M[1],w[1]),C=n-(g+A)/2-4,P=r-(F+I)/2+8,pt=t=>[C+t[0],P+t[1]],add=(t,e,a=1)=>[t[0]+e[0]*a,t[1]+e[1]*a],lerp=(t,e,a)=>[t[0]+(e[0]-t[0])*a,t[1]+(e[1]-t[1])*a],B=pt(b),L=pt(v),E=pt(M),R=pt(w),q=[c,f],N=[p,u],G=[-Math.sin(t.a),-Math.cos(t.a)];h={E1:B,T1:L,E2:E,T2:R,ux:c,uy:f,railLen:o},$("obliqueTitle").textContent=e||a?"教材斜视图（图 1-6）· 拖动金属杆 ab 调节位置":"教材原图（图 1-6）· 拖动金属杆 ab 调节位置";const S=$("obRails");S.replaceChildren();for(const[l,d]of[[B,L],[E,R]])el("line",{x1:l[0],y1:l[1],x2:d[0],y2:d[1],"stroke-width":2.3},S);const T=$("obAngles");T.replaceChildren();const V=122,z=42;for(const l of[B,E]){el("line",{x1:l[0],y1:l[1],x2:l[0]+V,y2:l[1],stroke:"var(--dashed)","stroke-width":1.4,"stroke-dasharray":"7 5"},T);const e=l[0]+z,a=l[1],n=l[0]+z*Math.cos(t.a),r=l[1]-z*Math.sin(t.a);el("path",{d:`M ${e} ${a} A ${z} ${z} 0 0 0 ${n} ${r}`,fill:"none",stroke:"var(--ink)","stroke-width":1.35},T);const o=t.a*.48,i=l[0]+(z+15)*Math.cos(o),s=l[1]-(z+15)*Math.sin(o)+5,c=el("text",{x:i,y:s,class:"sym","font-size":21},T);c.textContent="α"}const D=$("obCircuit");D.replaceChildren();const _=lerp(L,R,.14),H=lerp(L,R,.44),U=lerp(L,R,.65),j=lerp(L,R,.735),wire=(t,e)=>el("line",{x1:t[0],y1:t[1],x2:e[0],y2:e[1],stroke:"var(--rail)","stroke-width":2.2,"stroke-linecap":"round"},D);wire(L,_),wire(H,U),wire(j,R);const O=8.2,K=[add(_,q,O),add(H,q,O),add(H,q,-O),add(_,q,-O)].map(t=>t.join(",")).join(" ");el("polygon",{points:K,fill:"var(--paper)",stroke:"var(--rail)","stroke-width":1.85},D);const W=lerp(_,H,.5),X=clamp((2-d.I)*2.5,-6,6);el("line",{x1:W[0]-32+X,y1:W[1]+2,x2:W[0]+38+X,y2:W[1]+2,stroke:"var(--ink)","stroke-width":1.7,"marker-end":"url(#mkRes)"},D);const Y=add(U,q,-17),J=add(U,q,17),Q=add(j,q,-35),Z=add(j,q,35);if(el("line",{x1:Y[0],y1:Y[1],x2:J[0],y2:J[1],stroke:"var(--rail)","stroke-width":3.2,"stroke-linecap":"round"},D),el("line",{x1:Q[0],y1:Q[1],x2:Z[0],y2:Z[1],stroke:"var(--rail)","stroke-width":2,"stroke-linecap":"round"},D),e){const t=add(J,q,10),e=add(Z,q,11),a=el("text",{x:t[0]-4,y:t[1]+4,class:"ui-label","font-size":15},D);a.textContent="−";const n=el("text",{x:e[0]+2,y:e[1]+4,class:"ui-label","font-size":15},D);n.textContent="+"}const tt=add(lerp(B,L,d.s),G,d.lift),et=add(lerp(E,R,d.s),G,d.lift),at=add(tt,N,-8),nt=add(et,N,8),rt=Math.atan2(nt[1]-at[1],nt[0]-at[0])*180/Math.PI,ot=Math.hypot(nt[0]-at[0],nt[1]-at[1]),it=7.2,st=$("obRodShape");st.replaceChildren();const lt=el("g",{transform:`translate(${at[0]},${at[1]}) rotate(${rt})`},st);if(d.lift>1){const t=lerp(B,L,d.s),e=lerp(E,R,d.s);el("line",{x1:t[0],y1:t[1],x2:e[0],y2:e[1],stroke:"var(--dashed)","stroke-width":2,"stroke-dasharray":"5 4",opacity:.65},st)}el("rect",{x:0,y:-it,width:ot,height:it*2,rx:3.5,fill:"url(#rodGrad)",stroke:"var(--rod-stroke)","stroke-width":1.15},lt),el("ellipse",{cx:ot,cy:0,rx:3.6,ry:it,fill:"var(--rod-c3)",stroke:"var(--rod-stroke)","stroke-width":1},lt),$("lblA").setAttribute("x",tt[0]-10),$("lblA").setAttribute("y",tt[1]-13),$("lblB").setAttribute("x",et[0]+15),$("lblB").setAttribute("y",et[1]+20),$("obRodHit").setAttribute("d",`M ${at[0]} ${at[1]} L ${nt[0]} ${nt[1]}`),$("obRodGroup").setAttribute("aria-valuenow",Math.round(d.s*100));const ct=$("obFieldBack"),dt=$("obFieldFront");if(ct.replaceChildren(),dt.replaceChildren(),e&&d.B>.005){const e=-Math.sin(t.b),a=-Math.cos(t.b),n=78+clamp(d.B*18,0,34),r=clamp(.45+d.B*.35,.45,.95),o=[[lerp(B,L,.22),20,ct],[lerp(B,L,.8),26,ct],[lerp(B,L,.2),146,dt],[lerp(B,L,.78),148,dt]];o.forEach(([t,o,i],s)=>{const l=add(t,N,o),c=add(l,[e,a],-n*.32),d=add(l,[e,a],n*.68);if(el("line",{x1:c[0],y1:c[1],x2:d[0],y2:d[1],stroke:"var(--field)","stroke-width":2.1,opacity:r,"marker-end":"url(#mkB)"},i),s===1){const t=el("text",{x:d[0]+11,y:d[1]+6,class:"sym","font-size":21,fill:"var(--field)","font-weight":700},i);t.textContent="B"}})}const ht=$("obCurrent");if(ht.replaceChildren(),e&&d.I>.02){const t=lerp(tt,et,.5),e=[-u,p],a=add(lerp(et,tt,.24),e,17),n=add(lerp(et,tt,.76),e,17);el("line",{x1:a[0],y1:a[1],x2:n[0],y2:n[1],stroke:"var(--curr)","stroke-width":2.3,"marker-end":"url(#mkI)"},ht);const r=el("text",{x:(a[0]+n[0])/2-6,y:(a[1]+n[1])/2+20,class:"sym","font-size":20,fill:"var(--curr)","font-weight":700},ht);if(r.textContent="I",d.s<.84){const t=(d.s+.96)/2,a=add(lerp(B,L,t-.08),e,-11),n=add(lerp(B,L,t+.08),e,-11);el("line",{x1:a[0],y1:a[1],x2:n[0],y2:n[1],stroke:"var(--curr)","stroke-width":1.9,"marker-end":"url(#mkI)",opacity:.85},ht);const r=add(lerp(E,R,t+.08),e,12),o=add(lerp(E,R,t-.08),e,12);el("line",{x1:r[0],y1:r[1],x2:o[0],y2:o[1],stroke:"var(--curr)","stroke-width":1.9,"marker-end":"url(#mkI)",opacity:.85},ht)}}const ft=$("obForces");if(ft.replaceChildren(),a&&t.Fa>.01){const e=lerp(tt,et,.5),a=clamp(76/Math.max(t.G,.5),22,65),n=clamp(t.Fa*a,24,126),r=Math.cos(t.b)*n,o=-Math.sin(t.b)*n;el("line",{x1:e[0],y1:e[1],x2:e[0]+r,y2:e[1]+o,stroke:"var(--force)","stroke-width":3,"marker-end":"url(#mkF)"},ft);const i=el("text",{x:e[0]+r+(r>=0?10:-14),y:e[1]+o+(o<-15?-6:16),class:"sym","font-size":21,fill:"var(--force)","font-weight":700},ft);i.textContent="F安"}}const f={x:842,y:218};function renderSideAndTriangle(t){a.setAttribute("viewBox","600 0 500 620");const e=l.field.checked,n=l.forces.checked,r=l.decomp.checked,o=f.x,i=f.y,s=Math.cos(t.a),c=-Math.sin(t.a),h=-Math.sin(t.a),p=-Math.cos(t.a),u=d.lift*.7,k=o+h*u,y=i+p*u,x=78/Math.max(t.G,.4),clampVec=t=>clamp(t*x,0,128),m=$("sideFieldLines");m.replaceChildren();const b=-Math.sin(t.b),v=-Math.cos(t.b);if(e&&d.B>.005){const e=-v,a=b;for(const t of[-110,-55,55,110]){const n=o+e*t,r=i+a*t,s=n-b*85,l=r-v*85,c=n+b*85,d=r+v*85;if(Math.min(s,c)<614||Math.max(s,c)>1078||Math.min(l,d)<52||Math.max(l,d)>372)continue;el("line",{x1:s,y1:l,x2:c,y2:d,stroke:"var(--field)","stroke-width":1.35,opacity:.34,"marker-end":"url(#mkB)"},m)}if(el("line",{x1:k,y1:y,x2:k,y2:y-110,stroke:"var(--dashed)","stroke-width":1.2,"stroke-dasharray":"5 4",opacity:.7},m),Math.abs(d.beta)>=4){const e=36,a=k+b*e,n=y+v*e,r=d.beta>0?0:1;el("path",{d:`M ${k} ${y-e} A ${e} ${e} 0 0 ${r} ${a} ${n}`,fill:"none",stroke:"var(--field)","stroke-width":1.4},m);const o=t.b*.5,i=el("text",{x:k-Math.sin(o)*(e+14),y:y-Math.cos(o)*(e+14)+5,class:"sym","font-size":16,fill:"var(--field)","text-anchor":"middle"},m);i.textContent="β"}}const M=$("sideSlope");M.replaceChildren();const w=11.5,g=o-h*w,A=i-p*w,F=[g-s*165,A-c*165],I=[g+s*165,A+c*165],C=Math.min(358,F[1]),P=(C-A)/-c,B=[g-s*P,C],L=[I[0],C];el("polygon",{points:`${B[0]},${B[1]} ${I[0]},${I[1]} ${L[0]},${L[1]}`,fill:"var(--slope-fill)",stroke:"none"},M),el("line",{x1:B[0],y1:B[1],x2:I[0],y2:I[1],stroke:"var(--rail)","stroke-width":2.6,"stroke-linecap":"round"},M),el("line",{x1:B[0]-12,y1:C,x2:Math.min(1066,L[0]+16),y2:C,stroke:"var(--dashed)","stroke-width":1.4,"stroke-dasharray":"6 4"},M);const E=38;el("path",{d:`M ${B[0]+E} ${C} A ${E} ${E} 0 0 0 ${B[0]+E*Math.cos(t.a)} ${C-E*Math.sin(t.a)}`,fill:"none",stroke:"var(--ink)","stroke-width":1.35},M);const R=el("text",{x:B[0]+(E+14)*Math.cos(t.a*.46),y:C-(E+14)*Math.sin(t.a*.46)+5,class:"sym","font-size":18},M);R.textContent="α";const q=$("sideFieldHandle");q.style.display=e?"":"none";const N=118,G=k+b*N,S=y+v*N;$("bMainLine").setAttribute("x1",k),$("bMainLine").setAttribute("y1",y),$("bMainLine").setAttribute("x2",G),$("bMainLine").setAttribute("y2",S),$("bHandleRing").setAttribute("cx",G),$("bHandleRing").setAttribute("cy",S),$("bHandleDot").setAttribute("cx",G),$("bHandleDot").setAttribute("cy",S),$("bMainLbl").setAttribute("x",G+(b<=.15?16:-26)),$("bMainLbl").setAttribute("y",S+(v<-.2?-4:18)),q.setAttribute("aria-valuenow",Math.round(d.beta));const T=$("sideVectors");T.replaceChildren();const V=$("sideDecomp");V.replaceChildren();const drawVec=(t,e,a,n,r,o,i,s=8,l=5,c=2.8)=>{const d=Math.hypot(a,n);if(d<3)return;if(el("line",{x1:t,y1:e,x2:t+a,y2:e+n,stroke:r,"stroke-width":c,"marker-end":`url(#${o})`},T),i){const o=el("text",{x:t+a+s,y:e+n+l,class:"sym","font-size":18,fill:r,"font-weight":700},T);o.textContent=i}};if(n){const a=clampVec(t.G);if(drawVec(k,y,0,a,"var(--gravity)","mkG","mg",12,4),!t.lifted&&t.N>.005){const e=clampVec(t.N);drawVec(k,y,h*e,p*e,"var(--normal)","mkN","N",-28,6)}if(t.Fa>.005){const a=clampVec(t.Fa),n=Math.cos(t.b),r=-Math.sin(t.b);if(drawVec(k,y,n*a,r*a,"var(--force)","mkF","F安",n>=0?10:-34,r<-.3?-8:16),e&&d.B>.005){const t=13,e=k+b*t,a=y+v*t,o=e+n*t,i=a+r*t,s=k+n*t,l=y+r*t;el("polyline",{points:`${e},${a} ${o},${i} ${s},${l}`,fill:"none",stroke:"var(--ink-soft)","stroke-width":1.25,opacity:.85},T)}}if(r){const e=clampVec(t.GPar),n=clampVec(t.GPerp);if(el("line",{x1:k,y1:y,x2:k-s*e,y2:y-c*e,stroke:"var(--gravity)","stroke-width":1.5,"stroke-dasharray":"4 3",opacity:.85},V),el("line",{x1:k,y1:y,x2:k-h*n,y2:y-p*n,stroke:"var(--gravity)","stroke-width":1.5,"stroke-dasharray":"4 3",opacity:.85},V),el("polyline",{points:`${k-s*e},${y-c*e} ${k},${y+a} ${k-h*n},${y-p*n}`,fill:"none",stroke:"var(--gravity)","stroke-width":1.1,"stroke-dasharray":"3 3",opacity:.55},V),t.Fa>.005&&Math.abs(d.beta-d.alpha)>2){const e=t.FaPar*x,a=t.FaPerp*x,n=clampVec(t.Fa),r=Math.cos(t.b),o=-Math.sin(t.b),i=k+r*n,l=y+o*n;el("line",{x1:k,y1:y,x2:k+s*clamp(e,-120,120),y2:y+c*clamp(e,-120,120),stroke:"var(--force)","stroke-width":1.6,"stroke-dasharray":"4 3",opacity:.85},V),el("line",{x1:i,y1:l,x2:k+s*clamp(e,-120,120),y2:y+c*clamp(e,-120,120),stroke:"var(--force)","stroke-width":1.1,"stroke-dasharray":"3 3",opacity:.55},V),Math.abs(a)>5&&el("line",{x1:i,y1:l,x2:k+h*clamp(a,-110,110),y2:y+p*clamp(a,-110,110),stroke:"var(--force)","stroke-width":1.1,"stroke-dasharray":"3 3",opacity:.45},V)}if(!t.lifted&&Math.abs(t.FnetPar)>.01){const e=clamp(Math.abs(t.FnetPar)*x,14,110)*Math.sign(t.FnetPar);drawVec(k,y,s*e,c*e,"var(--net)","mkNet","F合",e>0?8:-28,e>0?-10:18,3.1)}}}const z=$("sideRod");if(z.replaceChildren(),el("circle",{cx:k,cy:y,r:w,fill:"var(--rod-c3)",stroke:"var(--rod-stroke)","stroke-width":1.8},z),d.I>.01){const t=5.4;el("path",{d:`M ${k-t} ${y-t} L ${k+t} ${y+t} M ${k+t} ${y-t} L ${k-t} ${y+t}`,stroke:"#2c1e08","stroke-width":1.9,"stroke-linecap":"round"},z)}else el("circle",{cx:k,cy:y,r:2.2,fill:"#2c1e08"},z);$("sideLiftBadge").textContent=t.lifted?"⚠ 支持力归零，已脱离导轨":"";const D=$("triGroup");D.replaceChildren();const _=104/Math.max(t.G,.4),H=682,U=452,j=H,O=U+t.G*_;el("line",{x1:H,y1:U,x2:j,y2:O,stroke:"var(--gravity)","stroke-width":2.8,"marker-end":"url(#mkG)"},D);const K=el("text",{x:H-28,y:(U+O)/2+5,class:"sym","font-size":17,fill:"var(--gravity)","font-weight":700},D);K.textContent="mg";const W=Math.sin(t.a),X=Math.cos(t.a);el("line",{x1:H-W*14,y1:U-X*14,x2:H+W*195,y2:U+X*195,stroke:"var(--normal)","stroke-width":1.6,"stroke-dasharray":"6 4",opacity:.72},D);const Y=t.G*Math.cos(t.a)*_,J=H+W*Y,Q=U+X*Y;el("line",{x1:j,y1:O,x2:J,y2:Q,stroke:"var(--field)","stroke-width":1.5,"stroke-dasharray":"4 3",opacity:.85},D);const Z=8,tt=[J-W*Z,Q-X*Z],et=[tt[0]-s*Z,tt[1]-c*Z],at=[J-s*Z,Q-c*Z];el("polyline",{points:`${tt[0]},${tt[1]} ${et[0]},${et[1]} ${at[0]},${at[1]}`,fill:"none",stroke:"var(--field)","stroke-width":1.2,opacity:.85},D);const nt=Math.min(188,t.G*Math.tan(t.a)*_);el("line",{x1:j,y1:O,x2:j+nt,y2:O,stroke:"var(--dashed)","stroke-width":1.25,"stroke-dasharray":"3 3",opacity:.65},D);const rt=26;el("path",{d:`M ${H} ${U+rt} A ${rt} ${rt} 0 0 0 ${H+W*rt} ${U+X*rt}`,fill:"none",stroke:"var(--ink-soft)","stroke-width":1.2},D);const ot=el("text",{x:H+Math.sin(t.a*.5)*(rt+11),y:U+Math.cos(t.a*.5)*(rt+11)+4,class:"sym","font-size":15,fill:"var(--ink-soft)"},D);ot.textContent="α";const it=clamp(t.Fa*_,0,175),st=j+Math.cos(t.b)*it,lt=O-Math.sin(t.b)*it;it>3&&el("line",{x1:j,y1:O,x2:st,y2:lt,stroke:"var(--force)","stroke-width":2.8,"marker-end":"url(#mkF)"},D);const ct=!t.lifted&&Math.abs(t.accPar)<.04;ct&&t.N>.005&&(el("line",{x1:st,y1:lt,x2:H,y2:U,stroke:"var(--normal)","stroke-width":2.6,"marker-end":"url(#mkN)"},D),el("circle",{cx:st,cy:lt,r:4.5,fill:"var(--ok)"},D));const dt=854,ht=[{y:454,txt:"垂线最短 → B 最小",col:"var(--field)"},{y:479,txt:`F最小 = mg sin α = ${fmt(t.GPar)} N`,col:"var(--ink)"},{y:504,txt:`竖直 B：F₂ = mg tan α = ${fmt(t.G*Math.tan(t.a))} N`,col:"var(--ink-soft)"},{y:530,txt:`当前安培力 F安 = ${fmt(t.Fa)} N`,col:"var(--force)"},{y:556,txt:t.lifted?"结论：N < 0，已脱离导轨":ct?"结论：三角形闭合，恰好静止":t.accPar>0?"结论：F安 偏大，沿导轨上滑":"结论：F安 偏小，沿导轨下滑",col:t.lifted?"var(--danger)":ct?"var(--ok)":"var(--warn)"}];for(const a of ht){const t=el("text",{x:dt,y:a.y,"font-size":12.5,"font-family":"var(--u-sans)",fill:a.col,"font-weight":600},D);t.textContent=a.txt}}function syncUI(t){s.alpha.value=d.alpha,s.beta.value=d.beta,s.B.value=d.B.toFixed(2),s.I.value=d.I.toFixed(2),s.m.value=d.m.toFixed(2),s.l.value=d.l.toFixed(2);const setOut=(t,e,a)=>{$(t).textContent=a,e.setAttribute("aria-valuetext",a)};setOut("outAlpha",s.alpha,`${d.alpha}°`),setOut("outBeta",s.beta,`${d.beta}°`),setOut("outB",s.B,`${fmt(d.B)} T`),setOut("outI",s.I,`${fmt(d.I)} A`),setOut("outM",s.m,`${fmt(d.m)} kg`),setOut("outL",s.l,`${fmt(d.l)} m`),$("inRod").value=Math.round(d.s*100),setOut("outRod",$("inRod"),`${Math.round(d.s*100)}%`),$("betaDesc").textContent=betaSemantic(d.beta,d.alpha);const e=$("statusPill"),a=$("statusText"),n=$("statusAcc");t.lifted?(e.dataset.state="lift",a.textContent="脱离导轨（N = 0）",n.textContent=`a⊥ = ${fmt(t.accPerp)} m/s²`):Math.abs(t.accPar)<.04?(e.dataset.state="eq",a.textContent="恰好静止（平衡）",n.textContent="a = 0.00 m/s²"):t.accPar>0?(e.dataset.state="up",a.textContent="沿导轨加速上滑",n.textContent=`a = +${fmt(t.accPar)} m/s²`):(e.dataset.state="down",a.textContent="沿导轨加速下滑",n.textContent=`a = ${fmt(t.accPar)} m/s²`),$("valBmin").textContent=`${fmt(t.Bmin,3)} T`,$("valI2").textContent=`${fmt(t.I2,2)} A（${fmt(1/Math.cos(t.a),2)} I₁）`,$("valFa").textContent=`${fmt(t.Fa,2)} N`,$("valN").textContent=`${fmt(t.N,2)} N`,$("valFnet").textContent=`${t.FnetPar>=0?"+":""}${fmt(t.FnetPar,2)} N`;const r=$("teachNote");d.preset==="textbook"?r.textContent="当前为纯净教材原图态（图 1-6）。点击上方题问预设可逐步演示最小磁场与竖直向上磁场两种平衡。":Math.abs(d.beta-d.alpha)<=1.5&&Math.abs(t.accPar)<.04?r.textContent="第(1)问达成：F安 沿导轨向上且与支持力 N 垂直，此时安培力最小，故磁感应强度 B 最小。":Math.abs(d.beta)<=1.5&&t.accPar<-.04?r.textContent="失衡对照：保持 B = Bmin 与电流 I₁ 不变，把 B 转为竖直向上后，F安 变为水平向右，沿轨分力仅为 F安 cos α < mg sin α，点击「释放观察」将下滑！":Math.abs(d.beta)<=1.5&&Math.abs(t.accPar)<.04?r.textContent="第(2)问达成：变阻器阻值调小使电流增至 I₂ = I₁ / cos α，水平安培力的沿轨分力恰好抵消重力下滑分力，同时支持力增至 mg / cos α。":t.lifted?r.textContent="安培力垂直导轨向上的分力超过 mg cos α，导轨无法提供向下的拉力，金属杆将脱离导轨飞起。":t.canBalance?r.textContent=`当前 β = ${d.beta}° 下的理论平衡电流为 I = ${isFinite(t.IEq)?fmt(t.IEq,2)+" A":"∞"}，可点击「调平 I」或拖动滑块验证。`:r.textContent="当前磁场方向 β 超出可平衡区间（α − 90° < β ≤ 90°），无论怎样调节电流均无法使金属杆静止在光滑导轨上。",$("btnPlay").textContent=d.running?"⏸ 暂停":"▶ 释放",c.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.preset===d.preset)))}function render(){const t=physics(),e=i&&["space","top","front"].includes(o);if(n.hidden=!e,a.toggleAttribute("hidden",!!e),e)i.draw(d,t,{field:l.field.checked,forces:l.forces.checked,decomp:l.decomp.checked},o,document.documentElement.classList.contains("gw-sim-light"));else{const e=o==="section";$("obliqueView").style.display=e?"none":"",$("sideView").style.display=e?"":"none",e?renderSideAndTriangle(t):(a.setAttribute("viewBox","0 0 600 500"),renderOblique(t))}syncUI(t)}function chooseView(t){o=!i&&["space","top","front"].includes(t)?"oblique":t;for(const e of r)e.disabled=!i&&["space","top","front"].includes(e.dataset.view),e.setAttribute("aria-pressed",String(e.dataset.view===o));render()}for(const m of r)m.onclick=()=>chooseView(m.dataset.view);function stopAnim(t=!0){d.running=!1,cancelAnimationFrame(d.raf),d.lastTs=0,t&&(d.v=0,d.vLift=0)}function stepAnim(t){if(!d.running)return;const e=d.lastTs?Math.min((t-d.lastTs)/1e3,.04):0;d.lastTs=t;const a=physics();if(a.lifted){if(d.vLift+=a.accPerp*e*28,d.lift=clamp(d.lift+d.vLift*e,0,56),d.lift>=56)return d.running=!1,render(),void 0}else{d.lift=Math.max(0,d.lift-180*e),d.vLift=0;const t=Math.abs(a.accPar)<.04?0:a.accPar;if(d.v+=t*e,d.s+=d.v*e*.22,d.s<=.14||d.s>=.86)return d.s=clamp(d.s,.14,.86),d.v=0,d.running=!1,render(),void 0}render(),d.raf=requestAnimationFrame(stepAnim)}function applyPreset(t){stopAnim(),d.preset=t,d.lift=0,l.decomp.checked=!1;const a=deg(d.alpha),n=d.m*e*Math.sin(a)/(d.I1Ref*d.l);t==="textbook"?(d.alpha=30,d.beta=30,d.m=.2,d.l=.5,d.I1Ref=2,d.I=2,d.B=.98,d.s=.62,l.field.checked=!1,l.forces.checked=!1):t==="q1"?(d.beta=d.alpha,d.I=d.I1Ref,d.B=+clamp(n,0,2.5).toFixed(2),l.field.checked=!0,l.forces.checked=!0):t==="q2_unbal"?(d.beta=0,d.I=d.I1Ref,d.B=+clamp(n,0,2.5).toFixed(2),l.field.checked=!0,l.forces.checked=!0,l.decomp.checked=!0):t==="q2_bal"?(d.beta=0,d.B=+clamp(n,0,2.5).toFixed(2),d.I=+clamp(d.I1Ref/Math.cos(a),0,6).toFixed(2),l.field.checked=!0,l.forces.checked=!0,l.decomp.checked=!0):t==="float"&&(d.beta=90,d.B=+clamp(n,.2,2.5).toFixed(2),d.I=+clamp(d.m*e/(d.B*d.l),0,6).toFixed(2),l.field.checked=!0,l.forces.checked=!0),render()}function svgPt(t){const e=a.createSVGPoint();e.x=t.clientX,e.y=t.clientY;const n=a.getScreenCTM();return n?e.matrixTransform(n.inverse()):{x:0,y:0}}$("resetView").onclick=()=>{i?.reset(),chooseView("space")},$("panel-toggle").onclick=()=>{const t=document.body.classList.toggle("panel-hidden");$("panel-toggle").textContent=t?"展开参数":"收起参数",$("panel-toggle").setAttribute("aria-expanded",String(!t))},window.__sim={setBackground(t,e){document.documentElement.classList.toggle("gw-sim-light",!!e),render()}};const p=$("obRodGroup");let u=null;p.addEventListener("pointerdown",t=>{if(t.button!==0&&t.pointerType==="mouse")return;stopAnim(),d.lift=0;const e=svgPt(t);u={id:t.pointerId,startPt:e,startS:d.s},p.setPointerCapture(t.pointerId),t.preventDefault(),render()}),p.addEventListener("pointermove",t=>{if(!u||u.id!==t.pointerId||!h)return;const e=svgPt(t),a=e.x-u.startPt.x,n=e.y-u.startPt.y,r=a*h.ux+n*h.uy;d.s=clamp(u.startS+r/h.railLen,.14,.86),render()});const endRodDrag=t=>{u?.id===t.pointerId&&(u=null)};p.addEventListener("pointerup",endRodDrag),p.addEventListener("pointercancel",endRodDrag),p.addEventListener("keydown",t=>{if(["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].includes(t.key)){t.preventDefault(),stopAnim(),d.lift=0;const e=t.shiftKey?.08:.03,a=t.key==="ArrowUp"||t.key==="ArrowRight"?1:-1;d.s=clamp(d.s+a*e,.14,.86),render()}});const k=$("sideFieldHandle");let y=null;k.addEventListener("pointerdown",t=>{if(t.button!==0&&t.pointerType==="mouse")return;stopAnim(),d.lift=0,y={id:t.pointerId},k.setPointerCapture(t.pointerId),t.preventDefault()}),k.addEventListener("pointermove",t=>{if(!y||y.id!==t.pointerId)return;const e=svgPt(t),a=e.x-f.x,n=e.y-f.y;if(Math.hypot(a,n)<10)return;let r=Math.atan2(-a,-n)*180/Math.PI;r=clamp(Math.round(r),-55,115);for(const o of[0,d.alpha,90])if(Math.abs(r-o)<=2.5){r=o;break}d.beta=r,d.preset="",render()});const endFieldDrag=t=>{y?.id===t.pointerId&&(y=null)};function applyFigureField(t){applyPreset(t>=2?"q2_bal":"q1"),l.field.checked=t!==0,l.forces.checked=t===3,l.decomp.checked=!1,t===0&&(d.preset="textbook")}k.addEventListener("pointerup",endFieldDrag),k.addEventListener("pointercancel",endFieldDrag),k.addEventListener("keydown",t=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(t.key)){t.preventDefault(),stopAnim(),d.lift=0;const e=t.key==="ArrowLeft"||t.key==="ArrowUp"?1:-1;d.beta=clamp(d.beta+e*(t.shiftKey?5:1),-55,115),d.preset="",render()}}),Object.entries(s).forEach(([t,e])=>{e.addEventListener("input",()=>{stopAnim(),d.lift=0,d[t]=e.valueAsNumber,t==="I"&&Math.abs(d.beta-d.alpha)<=1.5&&(d.I1Ref=Math.max(.2,d.I)),d.preset="",render()})}),Object.values(l).forEach(t=>{t.addEventListener("change",()=>{render()})}),$("inRod").addEventListener("input",()=>{stopAnim(),d.s=$("inRod").valueAsNumber/100,d.lift=0,render()}),c.forEach(t=>{t.addEventListener("click",()=>applyPreset(t.dataset.preset))}),$("btnPlay").addEventListener("click",()=>{if(d.running)return stopAnim(!1),render(),void 0;const t=physics();!t.lifted&&(d.s<=.14&&t.accPar<0||d.s>=.86&&t.accPar>0)&&(d.s=.62),d.lift>=56&&(d.lift=0,d.vLift=0),d.running=!0,d.lastTs=0,render(),d.raf=requestAnimationFrame(stepAnim)}),$("btnBalance").addEventListener("click",()=>{stopAnim(),d.lift=0;const t=physics();t.canBalance&&isFinite(t.IEq)&&t.IEq<=6?d.I=+t.IEq.toFixed(2):t.canBalance&&d.I>.1&&(d.B=+clamp(t.FaEq/(d.I*d.l),0,2.5).toFixed(2)),d.preset="",render()}),$("btnReset").addEventListener("click",()=>{stopAnim(),d.alpha=30,d.beta=30,d.m=.2,d.l=.5,d.I1Ref=2,d.I=2,d.B=.98,d.s=.62,d.lift=0,d.preset="q1",l.field.checked=!0,l.forces.checked=!0,l.decomp.checked=!1,i?.reset(),chooseView("space")}),i&&location.protocol==="blob:"&&(window.GWRailApparatus={key:"b_em_inclineRailAmpere",view:()=>({mode:o,...i.camera()}),restoreView(t){chooseView(t.mode),i.restoreCamera(t)},orbit(t,e){o!=="space"&&chooseView("space"),i.orbit(t,e)},playing:()=>d.running,play(t){t!==d.running&&$("btnPlay").click()},setParams(t,e){t.alpha!==void 0&&(d.alpha=e.alpha),t.field===void 0&&t.alpha===void 0||applyFigureField(e.field),t.rod!==void 0&&(stopAnim(),d.s=e.rod/100,d.lift=0),render()},readParams(t){if(t.target===s.alpha)return{alpha:d.alpha};if(t.target.id==="inRod")return{rod:Math.round(d.s*100)};if(t.target.dataset.preset||Object.values(l).includes(t.target)){const t=l.field.checked?d.preset==="q1"?1:d.preset==="q2_bal"?l.forces.checked?3:2:void 0:0;return t===void 0?{}:{field:t,alpha:d.alpha,rod:Math.round(d.s*100)}}return{}}});const x=location.hash.slice(1);if(x==="textbook")applyPreset("textbook"),chooseView("oblique");else if(x==="q2")applyPreset("q2_bal"),chooseView("space");else{const t=new URLSearchParams(x);if(t.has("alpha")){const e=Number(t.get("alpha"));Number.isFinite(e)&&(d.alpha=clamp(e,15,55))}if(t.has("field")){const e=clamp(Number(t.get("field"))||0,0,3);applyFigureField(e)}if(t.has("rod")){const e=Number(t.get("rod"));Number.isFinite(e)&&(d.s=clamp(e/100,.14,.86))}const e=t.get("view");chooseView(e==="section"||e==="top"||e==="front"?e:"space")}})();</script>
+<script src="../courseware/courseware-client.js" defer></script>
+<script src="../courseware/rail-figure-controls.js" defer></script>
+<script src="rail-figure-scene.js" defer></script>
+</body>
+</html>

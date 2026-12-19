@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数理无限画布桌面批注</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: rgba(0,0,0,0.004); }
+  canvas { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
+  /* 实时层：只给半透明的荧光笔用（分段叠画会在接缝处叠深），空闲时 display:none，
+     避免白白多合成一整屏。仿画布内的 board.js setLiveShown。 */
+  #live { display: none; pointer-events: none; }
+  body.eraser canvas { cursor: cell; }
+  #hint { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(27,36,51,.85); color: #fff; font: 14px "Microsoft YaHei", sans-serif; padding: 8px 18px; border-radius: 20px; pointer-events: none; transition: opacity .6s; }
+  /* 批注层自带的入口条：批注层占满全屏、接住所有输入，必须自己留一个可点的退出口，
+     否则老师只能去点悬浮球（球可能被压在下层或被拖到屏幕边上）或者按键盘。 */
+  #bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 2; max-width: calc(100vw - 20px); overflow-x: auto; padding: 5px; border-radius: 24px; background: rgba(27,36,51,.9); box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+  #bar .grp { display: flex; align-items: center; gap: 4px; flex: none; }
+  #bar .sep { width: 1px; height: 22px; background: rgba(255,255,255,.22); flex: none; }
+  #bar button { min-width: 0; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: transparent; color: #e8edf5; font: 600 14px "Microsoft YaHei", sans-serif; cursor: pointer; white-space: nowrap; }
+  #bar button:hover { background: rgba(255,255,255,.12); }
+  #bar button.on { background: #0f9d8a; color: #fff; }
+  #bar .wd { padding: 0 9px; font-weight: 500; }
+  #bar .sw { width: 24px; height: 24px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  #bar .sw.on { box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0,0,0,.2); }
+  #bar #b-exit { background: rgba(228,87,46,.9); color: #fff; }
+  #bar #b-exit:hover { background: #e4572e; }
+  /* 区域截图（1.1.12）：批注层自己出一层框选界面。矩形靠 box-shadow 的四散阴影把框外压暗，
+     比铺四块遮罩省 DOM，也不会在缩放/DPR 变化时露出缝。 */
+  #snap { position: fixed; inset: 0; z-index: 9; display: none; cursor: crosshair; }
+  #snap.on { display: block; }
+  #snap-rect { position: absolute; display: none; border: 1px solid #ffffff; border-radius: 2px;
+    box-shadow: 0 0 0 9999px rgba(10,16,26,.42), 0 0 0 2.5px rgba(63,208,182,.9);
+    background: rgba(63,208,182,.06); }
+  #snap-size { position: absolute; display: none; padding: 3px 8px; border-radius: 6px;
+    background: rgba(10,16,26,.86); color: #eef3fa; font: 600 12px/1.4 "Microsoft YaHei", sans-serif;
+    white-space: nowrap; pointer-events: none; }
+  #snap-tip { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); padding: 7px 14px;
+    border-radius: 999px; background: rgba(10,16,26,.86); color: #eef3fa;
+    font: 600 13px "Microsoft YaHei", sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.28); }
+  /* 笔尖预测线。照抄 src/styles/app.css:37-38 —— 同样**刻意不写 will-change**：
+     transform-origin 在左中的元素 Chromium 自己会提升为合成层，写死反而每块屏多占一份显存。 */
+  #pen-pred { position: absolute; left: 0; top: 0; z-index: 8; display: none; pointer-events: none;
+    transform-origin: 0 50%; border-radius: 999px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="live"></canvas>
+<div id="pen-pred"></div>
+<div id="bar">
+  <div class="grp">
+    <button data-tool="pen" title="画笔">画笔</button>
+    <button data-tool="hl" title="荧光笔（半透明高亮）">荧光笔</button>
+    <button data-tool="eraser" title="橡皮（擦掉经过的笔迹）">橡皮</button>
+  </div>
+  <span class="sep"></span>
+  <div class="grp" id="widths">
+    <button class="wd" data-w="2.5" title="细笔">细</button>
+    <button class="wd on" data-w="4" title="中笔">中</button>
+    <button class="wd" data-w="7" title="粗笔">粗</button>
+  </div>
+  <span class="sep"></span>
+  <div class="grp" id="colors"></div>
+  <span class="sep"></span>
+  <div class="grp">
+    <button id="b-undo" title="撤销上一笔（Ctrl+Z）">撤销</button>
+    <button id="b-clear" title="清空全部批注">清屏</button>
+  </div>
+  <button id="b-snap" title="框选一块屏幕区域，截到板书">区域截图</button>
+  <button id="b-tools" title="更多工具（悬浮球面板：截图到板等）">更多</button>
+  <button id="b-exit" title="退出桌面批注（Esc）">退出批注</button>
+</div>
+<div id="snap"><div id="snap-rect"></div><div id="snap-size"></div><div id="snap-tip">拖出一块区域截到板书 · Esc 取消</div></div>
+<div id="hint">桌面批注中 · 点上方「退出批注」或悬浮球中的「鼠标」恢复操作其他软件</div>
+<script src="core/kit.js"></script>
+<script src="core/pen.js"></script>
+<script src="core/ink-style.js"></script>
+<script>GW.camera={s:1};const S=Object.assign({penTaper:1},JSON.parse(localStorage.getItem("gewu.settings")||"{}"));GW.settings=S,addEventListener("storage",t=>{if(!t||t.key!=="gewu.settings"||!t.newValue)return;let e=null;try{e=JSON.parse(t.newValue)}catch(n){return}if(!e||typeof e!=="object")return;for(const o of Object.keys(e))S[o]=e[o]});const cv=document.getElementById("c"),ctx=cv.getContext("2d"),lv=document.getElementById("live"),lctx=lv.getContext("2d");let dpr=devicePixelRatio||1;const MIN_D=.7,W_OF=t=>t==="hl"?Math.max(10,Math.round(penW*5.5)):penW;let tool="pen",color="#e4572e";const strokes=[];function fit(){const t=devicePixelRatio||1;t!==dpr&&(dpr=t);const e=innerWidth,n=innerHeight;for(const o of[cv,lv])o.width=e*dpr,o.height=n*dpr,o.style.width=e+"px",o.style.height=n+"px";redraw()}function watchDpr(){const t=matchMedia("(resolution: "+(devicePixelRatio||1)+"dppx)"),onChange=()=>{t.removeEventListener("change",onChange),fit(),watchDpr()};t.addEventListener("change",onChange)}function style(t,e){t.save(),t.setTransform(dpr,0,0,dpr,0,0),t.lineCap="round",t.lineJoin="round",e.tool==="eraser"?(t.globalCompositeOperation="destination-out",t.strokeStyle="#000",t.lineWidth=40):(t.strokeStyle=e.color,t.fillStyle=e.color,t.lineWidth=e.width,t.globalAlpha=e.tool==="hl"?.35:1)}function taperCtx(t,e,n){if(t.tool!=="pen")return null;const o=GW.inkStyle,l=o.of(S.penInk||(S.penMode==="brush"?"brush":S.brush)),s=o.tipConfig(l.id,S.penTipCfg),a=o.applyTip(l,s),i=t.width*a.wScale,r=(e.pointerType==="touch"||GW.pen.fingerLike?.(e))&&GW.pen.device()==="infrared",c=o.resolvePostSmooth(a.id,r,S),p=S.inkCalib?GW.pen.calib?.():null,d=o.widthSampler(a,s,i,1,S,n,p,e),h=!r||S.penBoardFeel===!1||a.id!=="gel"&&a.id!=="fountain"||n.taper===0?null:GW.pen.boardWidth(),u=n.taper===0?null:[h?i*.2:d(e,0,1,0)];t.id=GW.uid(),t.pen=a.id,t.iv=1;const f=o.renderPatch(l,a);f&&(t.pf=f),t.inkStyle=a,t.whole=a.cap==="butt"||a.grain>0;let y=0,x=e.timeStamp;return{ws:u,infrared:r,push(e,n,o){if(y+=n,u)if(h){const n=t.pts,l=n.length-2,s=i*h(n[l]-n[l-2],n[l+1]-n[l-1],o-x,e.type==="pointerup",GW.clamp(+S.penPress||1,.4,3));u.length===1&&(u[0]=s),u.push(s)}else u.push(d(e,n,o-x,y));x=o},finish(){o.finishWidths(t.pts,u,a,s,t.width,1,y,c,S),c!=="off"&&(t.pts=o.smoothCorners(t.pts,c,1))}}}function drawStroke(t){drawOn(ctx,t)}function drawOn(t,e){if(style(t,e),e.iv===1){const n=GW.inkStyle,o=e.inkStyle,l=n.seed(e);return t.globalAlpha=n.strokeAlpha(o,e.ws,e.width),t.fillStyle=n.texturePaint(t,o,e.color,l),t.fill(n.strokePath(e.pts,e.ws,e.width,1,1,o,l)),t.restore(),void 0}const n=e.pts;t.beginPath(),t.moveTo(n[0],n[1]),n.length===2&&t.lineTo(n[0]+.1,n[1]);for(let o=2;o<n.length-2;o+=2)t.quadraticCurveTo(n[o],n[o+1],(n[o]+n[o+2])/2,(n[o+1]+n[o+3])/2);n.length>2&&t.lineTo(n[n.length-2],n[n.length-1]),t.stroke(),t.restore()}function redraw(){ctx.setTransform(1,0,0,1,0,0),ctx.clearRect(0,0,cv.width,cv.height),strokes.forEach(drawStroke)}function paintModernTrail(t){const e=GW.inkStyle,n=t.pts.length/2;if(n<=t.n)return;style(ctx,t),ctx.globalAlpha=t.inkStyle.alpha,ctx.fill(e.strokePath(t.pts,t.ws,t.width,1,1,t.inkStyle,e.seed(t),t.n)),ctx.restore(),t.n=n}function redrawRect(t,e,n,o){const l=Math.floor(t*dpr),s=Math.floor(e*dpr),a=Math.ceil(n*dpr),i=Math.ceil(o*dpr),r=a-l,c=i-s;ctx.save(),ctx.setTransform(1,0,0,1,0,0),ctx.beginPath(),ctx.rect(l,s,r,c),ctx.clip(),ctx.clearRect(l,s,r,c);for(const p of strokes)hitBox(p,t,e,n,o)&&drawOn(ctx,p);ctx.restore()}function strokeBox(t){if(t.box)return t.box;const e=t.pts;let n=e[0],o=e[1],l=e[0],s=e[1],a=t.tool==="eraser"?40:t.width;for(let r=0;r<e.length/2;r++)n=Math.min(n,e[2*r]),o=Math.min(o,e[2*r+1]),l=Math.max(l,e[2*r]),s=Math.max(s,e[2*r+1]),a=Math.max(a,t.ws?.[r]||0);const i=a+4;return t.box=[n-i,o-i,l+i,s+i]}function hitBox(t,e,n,o,l){const s=strokeBox(t);return!(s[2]<e||s[0]>o||s[3]<n||s[1]>l)}function paintInc(t){if(t.iv===1)return paintModernTrail(t);const e=t.pts,n=e.length/2-2;if(n<t.n)return;style(ctx,t),ctx.beginPath();for(let o=t.n;o<=n;o++)ctx.moveTo(o===1?e[0]:(e[2*o-2]+e[2*o])/2,o===1?e[1]:(e[2*o-1]+e[2*o+1])/2),ctx.quadraticCurveTo(e[2*o],e[2*o+1],(e[2*o]+e[2*o+2])/2,(e[2*o+1]+e[2*o+3])/2);ctx.stroke(),ctx.restore(),t.n=n+1}function paintEnd(t){const e=t.pts;if(style(ctx,t),ctx.beginPath(),e.length===2)ctx.moveTo(e[0],e[1]),ctx.lineTo(e[0]+.1,e[1]);else{const t=e.length/2-1;ctx.moveTo((e[2*t-2]+e[2*t])/2,(e[2*t-1]+e[2*t+1])/2),ctx.lineTo(e[2*t],e[2*t+1])}ctx.stroke(),ctx.restore()}function setLiveShown(t){lv.style.display=t?"":"none"}function paintLive(t){const[e,n,o,l]=strokeBox(t),s=[Math.max(0,e*dpr),Math.max(0,n*dpr),Math.min(lv.width,o*dpr),Math.min(lv.height,l*dpr)];lctx.setTransform(1,0,0,1,0,0);const a=t.bb;a?lctx.clearRect(Math.min(a[0],s[0]),Math.min(a[1],s[1]),Math.max(a[2],s[2])-Math.min(a[0],s[0]),Math.max(a[3],s[3])-Math.min(a[1],s[1])):lctx.clearRect(0,0,lv.width,lv.height),drawOn(lctx,t),t.bb=s}addEventListener("resize",fit),watchDpr(),setTimeout(()=>document.getElementById("hint").style.opacity=0,2500);const live=new Map,predEl=document.getElementById("pen-pred");let predOff=null,pred=null;const hidePred=()=>{predEl&&predEl.style.display!=="none"&&(predEl.style.display="none")};function drawPred(t){if(!predEl)return;if(!pred)return hidePred();const e=t.pts,n=e.length,o=t.ws,l=e[n-2],s=e[n-1],a=n>=4?e[n-4]:l,i=n>=4?e[n-3]:s,r=o?a:(a+l)/2,c=o?i:(i+s)/2,p=pred.x-r,d=pred.y-c,h=Math.hypot(p,d);if(!(h>.5))return hidePred();const u=o?Math.max(0,o.length-2):0,f=o&&o.length?o[Math.min(u,o.length-1)]:t.width,y=Math.max(1,f*GW.camera.s),x=p/h,w=d/h,m=2,g=r-x*m,v=c-w*m;predEl.style.display="block",predEl.style.width=(h+m).toFixed(1)+"px",predEl.style.height=y.toFixed(1)+"px",predEl.style.background=t.color,predEl.style.transform="translate3d("+g.toFixed(1)+"px,"+(v-y/2).toFixed(1)+"px,0) rotate("+Math.atan2(d,p).toFixed(4)+"rad)"}cv.addEventListener("pointerdown",t=>{try{cv.setPointerCapture(t.pointerId)}catch(l){}GW.pen.observe(t);const e=GW.pen.newFilter(t.clientX,t.clientY,t.timeStamp),n=e.profile,o={tool,color,width:W_OF(tool),pts:[t.clientX,t.clientY],n:1,flt:e,prof:n};o.tw=taperCtx(o,t,n),o.tw&&(o.ws=o.tw.ws),live.set(t.pointerId,o),strokes.push(o),o.tool==="hl"||o.whole?(setLiveShown(!0),paintLive(o)):o.iv===1&&drawOn(ctx,o),predOff=o.tool==="pen"&&n&&n.predict>0&&predEl?hidePred:null,pred=null}),cv.addEventListener("pointermove",t=>{const e=live.get(t.pointerId);if(!e)return;const n=t.getCoalescedEvents?.(),o=n?.length?n:[t];GW.pen.observe(t,o.length);for(const l of o){const t=e.flt&&!e.inkStyle?.bypass?e.flt.add(l.clientX,l.clientY,l.timeStamp):{x:l.clientX,y:l.clientY},n=e.pts,o=n.length;let s=0;if(o>=2&&(s=Math.hypot(t.x-n[o-2],t.y-n[o-1]),s*s<MIN_D*MIN_D))continue;n.push(t.x,t.y),e.box=null,e.tw&&e.tw.push(l,s,l.timeStamp)}if(predOff){const t=e.flt.ahead(e.prof.predict);pred=t||null,drawPred(e)}if(e.pts.length<4)return;e.tool==="hl"||e.whole?paintLive(e):paintInc(e)});const up=t=>{const e=live.get(t.pointerId);if(!e)return;if(live.delete(t.pointerId),predOff&&(hidePred(),pred=null),e.tw){const t=strokeBox(e);e.tw.finish(),e.box=null,e.whole||redrawRect(...t)}if(e.tool==="hl"||e.whole){drawOn(ctx,e);const t=[];live.forEach(e=>{(e.tool==="hl"||e.whole)&&t.push(e)}),t.length||setLiveShown(!1),lctx.setTransform(1,0,0,1,0,0),lctx.clearRect(0,0,lv.width,lv.height),e.bb=null,t.forEach(t=>{t.bb=null,paintLive(t)})}else e.tw||paintEnd(e)};cv.addEventListener("pointerup",up),cv.addEventListener("pointercancel",up),window.gewu.on("ink-cmd",t=>{t.tool&&(tool=t.tool,document.body.className=tool),t.color&&(color=t.color),t.undo&&(strokes.pop(),redraw()),t.clear&&(strokes.length=0,redraw()),"bar"in t&&(document.getElementById("bar").style.visibility=t.bar?"":"hidden"),t.snap&&snapOpen(),syncBar()});let penW=4;const barEl=document.getElementById("bar"),COLORS=["#e4572e","#3366ff","#0f9d8a","#f2a541","#1b2433","#ffffff","#e2559a"],cEl=document.getElementById("colors");for(const t of COLORS){const e=document.createElement("button");e.className="sw",e.dataset.c=t,e.style.background=t,e.onclick=()=>{color=t,syncBar()},cEl.append(e)}function syncBar(){barEl.querySelectorAll("[data-tool]").forEach(t=>t.classList.toggle("on",t.dataset.tool===tool)),barEl.querySelectorAll(".wd").forEach(t=>t.classList.toggle("on",+t.dataset.w===penW)),barEl.querySelectorAll(".sw").forEach(t=>t.classList.toggle("on",t.dataset.c===color))}barEl.querySelectorAll("[data-tool]").forEach(t=>{t.onclick=()=>{tool=t.dataset.tool,document.body.className=tool,syncBar()}}),barEl.querySelectorAll(".wd").forEach(t=>{t.onclick=()=>{penW=+t.dataset.w,syncBar()}}),document.getElementById("b-undo").onclick=()=>{strokes.length&&(strokes.pop(),redraw())},document.getElementById("b-clear").onclick=()=>{strokes.length&&(strokes.length=0,redraw())};const snapEl=document.getElementById("snap"),snapRect=document.getElementById("snap-rect"),snapSize=document.getElementById("snap-size"),snapBar=document.getElementById("bar"),snapHint=document.getElementById("hint");let snapMode=!1,snapA=null,snapBox=null;function snapOpen(){if(snapMode)return;snapMode=!0,snapBox=null,snapA=null,snapEl.classList.add("on"),snapRect.style.display="none",snapSize.style.display="none",snapBar.style.visibility="hidden",snapHint.style.opacity=0}function snapClose(){snapMode=!1,snapBox=null,snapA=null,snapEl.classList.remove("on"),snapRect.style.display="none",snapSize.style.display="none",snapBar.style.visibility="",snapHint.style.opacity=0}function snapPaint(t,e){const n=Math.min(snapA[0],t),o=Math.min(snapA[1],e),l=Math.abs(t-snapA[0]),s=Math.abs(e-snapA[1]);snapRect.style.display="block",snapRect.style.left=n+"px",snapRect.style.top=o+"px",snapRect.style.width=l+"px",snapRect.style.height=s+"px",snapSize.style.display="block",snapSize.textContent=Math.round(l)+" × "+Math.round(s),snapSize.style.left=Math.max(4,Math.min(n,innerWidth-96))+"px",snapSize.style.top=(o>30?o-26:o+s+8)+"px",snapBox={x:n,y:o,w:l,h:s}}snapEl.addEventListener("pointerdown",t=>{t.preventDefault();try{snapEl.setPointerCapture(t.pointerId)}catch(e){}snapA=[t.clientX,t.clientY],snapBox=null,snapPaint(t.clientX,t.clientY)}),snapEl.addEventListener("pointermove",t=>{snapA&&snapPaint(t.clientX,t.clientY)});const snapUp=t=>{if(!snapA)return;snapPaint(t.clientX,t.clientY);const e=snapBox;snapA=null;const n=e&&e.w>=6&&e.h>=6;if(snapClose(),!n)return;window.gewu.ball("snap",{x:e.x,y:e.y,w:e.w,h:e.h,vw:innerWidth,vh:innerHeight})};snapEl.addEventListener("pointerup",snapUp),snapEl.addEventListener("pointercancel",()=>{snapA=null,snapClose()}),document.getElementById("b-snap").onclick=snapOpen,document.getElementById("b-tools").onclick=()=>window.gewu.ball("panel"),document.getElementById("b-exit").onclick=()=>window.gewu.ball("ink-off"),syncBar(),addEventListener("keydown",t=>{if(t.key==="Escape"){if(snapMode)return snapClose(),void 0;window.gewu.ball("ink-off")}t.ctrlKey&&t.key==="z"&&(strokes.pop(),redraw())}),fit();</script>
+</body>
+</html>

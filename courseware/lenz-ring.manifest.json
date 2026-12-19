@@ -1,0 +1,184 @@
+{
+  "lessonId": "lenz-ring",
+  "lessonVersion": "25.0.0",
+  "title": "楞次定律 · 磁体靠近或远离铝环",
+  "type": "external-html",
+  "adapterVersion": 1,
+  "protocol": {
+    "min": 1,
+    "max": 1
+  },
+  "stateSchema": "lenz-ring.schema.json",
+  "readouts": {
+    "title": "实时读数",
+    "keys": [
+      "phi",
+      "emf",
+      "amp",
+      "fx",
+      "theta"
+    ]
+  },
+  "nativeByDefault": true,
+  "capabilities": {
+    "parameters": true,
+    "reset": true,
+    "playback": true,
+    "nativePanel": true,
+    "background": true,
+    "fullscreen": true
+  },
+  "files": {
+    "original": {
+      "path": "src/courseware/lenz-ring/original.html",
+      "sha256": "d2c24bcb964f55fcb84e70a6d49d50c59a42dd56e19fea3fdbb4fd3c54531392"
+    },
+    "entry": {
+      "path": "simhtml/lenz-ring-3d.html",
+      "sha256": "b4523b2b9b69902264791288cfdc84ee0bdf301080b2579072c975f68be9428e"
+    },
+    "native": {
+      "path": "simhtml/lenz-ring-3d.html",
+      "sha256": "b4523b2b9b69902264791288cfdc84ee0bdf301080b2579072c975f68be9428e"
+    }
+  },
+  "binding": {
+    "figureUid": "pb:b_em_lenzRing",
+    "viewModes": {
+      "field": "b_em_lenzRing_view",
+      "values": [
+        "3d",
+        "side",
+        "end",
+        "top"
+      ]
+    },
+    "backgroundField": "b_em_lenzRing_background",
+    "transientView": [
+      "sim"
+    ],
+    "params": {
+      "pole": {
+        "field": "b_em_lenzRing_pole",
+        "values": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "position": {
+        "field": "b_em_lenzRing_position"
+      },
+      "closed": {
+        "field": "b_em_lenzRing_closed",
+        "values": [
+          [
+            0,
+            false
+          ],
+          [
+            1,
+            true
+          ]
+        ]
+      },
+      "direction": {
+        "field": "b_em_lenzRing_direction"
+      },
+      "speed": {
+        "field": "b_em_lenzRing_speed"
+      },
+      "resistance": {
+        "field": "b_em_lenzRing_resistance"
+      },
+      "damping": {
+        "field": "b_em_lenzRing_damping"
+      },
+      "rate": {
+        "field": "b_em_lenzRing_rate"
+      },
+      "original": {
+        "field": "b_em_lenzRing_original"
+      },
+      "induced": {
+        "field": "b_em_lenzRing_induced"
+      },
+      "current": {
+        "field": "b_em_lenzRing_current"
+      },
+      "force": {
+        "field": "b_em_lenzRing_force"
+      },
+      "guide": {
+        "field": "b_em_lenzRing_guide"
+      },
+      "grid": {
+        "field": "b_em_lenzRing_grid"
+      }
+    }
+  },
+  "ui": {
+    "pole": {
+      "labels": [
+        "N 极朝向铝环",
+        "S 极朝向铝环"
+      ]
+    },
+    "direction": {
+      "labels": [
+        "靠近",
+        "停住",
+        "远离"
+      ]
+    },
+    "speed": {
+      "step": 0.01,
+      "unit": "m/s"
+    },
+    "position": {
+      "step": 0.001,
+      "unit": "m"
+    },
+    "resistance": {
+      "step": 0.00001,
+      "unit": "Ω"
+    },
+    "closed": {},
+    "original": {},
+    "induced": {},
+    "current": {},
+    "force": {},
+    "guide": {},
+    "grid": {},
+    "damping": {
+      "step": 0.5,
+      "unit": "s⁻¹"
+    },
+    "rate": {
+      "labels": [
+        "0.10×",
+        "0.25×",
+        "0.50×",
+        "1.00×",
+        "2.00×"
+      ]
+    },
+    "viewLabels": [
+      "空间",
+      "正视",
+      "沿轴",
+      "俯视"
+    ],
+    "cases": [
+      "N 极靠近",
+      "N 极远离",
+      "S 极靠近",
+      "S 极远离"
+    ]
+  }
+}

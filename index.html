@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="gewu-offline-revision" content="c16e5cabca02b039">
+<meta charset="utf-8">
+<meta name="author" content="&#29289;&#29702;&#21776;&#27874;">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="数理无限画布">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="apple-touch-icon" href="icon.png">
+<script>if(location.origin!=="https://botang404notfound-lab.github.io"||!location.pathname.startsWith("/shuli-canvas/"))location.replace("https://botang404notfound-lab.github.io/shuli-canvas/");</script><title>数理无限画布</title>
+<script src="mobile-shim.js?v=20261219-1645"></script>
+<script src="cloud/session.js"></script>
+<link rel="stylesheet" href="cloud/cloud.css">
+<script defer src="cloud/cloud-client.js"></script>
+<script defer src="cloud/cloud-ui.js"></script>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/kit.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/app.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/writing.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/writing-detail.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/writing-navigation.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/writing-trial.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/physics-solution.css?v=20261214-1701">
+<link rel="stylesheet" href="core/pptx-anim-editor.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/slide-editor.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/courseware.css?v=20261214-1701">
+</head>
+<body data-tool="pen">
+<div id="stage">
+  <canvas id="bg-canvas"></canvas>
+  <!-- R1：PPT 放映层。它按 DOM 顺序就在页面背景之上、对象层与墨迹层之下（z-index 2），
+       而且它**不参与 applyFastView 的四层 CSS 变换** —— 于是放映画面是屏幕空间的，
+       相机平移缩放都不会带走它，天然铺满视口。放映时笔迹照旧落在 #ink-canvas(3) 上面。 -->
+  <canvas id="slide-canvas"></canvas>
+  <div id="world"></div>
+  <canvas id="ink-canvas"></canvas>
+  <canvas id="ann-canvas"></canvas>
+  <canvas id="live-canvas"></canvas>
+  <div id="pen-pred" aria-hidden="true"></div>
+  <div id="erase-ring" aria-hidden="true"></div>
+  <div id="cur-dot" aria-hidden="true"></div>
+</div>
+<div id="capture"></div>
+<!-- 尺规层与书写层同级：z-index 6 > 5，尺规才不会被书写层挡住 -->
+<div id="geo-layer"></div>
+<div id="float-layer"></div>
+
+<script src="vendor/pdfjs/pdf.min.js?v=20261214-1701"></script>
+<script src="vendor/katex/katex.min.js?v=20261214-1701"></script>
+<!-- 化学式 \ce{...}（KaTeX mhchem 扩展，离线） -->
+<script src="vendor/katex/contrib/mhchem.min.js?v=20261214-1701"></script>
+<script defer src="vendor/ruffle/ruffle.js?v=20261214-1701"></script>
+<!-- 手机投屏的配对二维码（MIT，构建期由 copy-vendor.js 复制；运行期零 npm 依赖） -->
+<script src="vendor/qrcode/qrcode.js?v=20261214-1701"></script>
+<script src="core/material-registry.js?v=20261214-1701"></script>
+<script src="core/kit.js?v=20261214-1701"></script>
+<script src="core/mac-browser.js?v=20261214-1701"></script>
+<script src="core/ipad-offline.js?v=20261214-1701"></script>
+<script src="core/physics-engine.js?v=20261214-1701"></script>
+<script src="offline/resistor-grid-solver.js"></script>
+<script src="core/vk.js?v=20261214-1701"></script>
+<script src="core/crashlog.js?v=20261214-1701"></script>
+<script src="core/diag-trace.js?v=20261214-1701"></script>
+<script src="core/typo.js?v=20261214-1701"></script>
+<script src="core/build-data.js?v=20261214-1701"></script>
+<script src="core/build-qr.js?v=20261214-1701"></script>
+<script src="core/build.js?v=20261214-1701"></script>
+<script src="core/copyright.js?v=20261214-1701"></script>
+<script src="core/perf.js?v=20261214-1701"></script>
+<script src="core/icons.js?v=20261214-1701"></script>
+<script src="core/board.js?v=20261214-1701"></script>
+<script src="core/gwjson-engine.js?v=20261214-1701"></script>
+<script src="core/gwjson-board.js?v=20261214-1701"></script>
+<script src="core/pen.js?v=20261214-1701"></script>
+<script src="core/ink-style.js?v=20261214-1701"></script>
+<script src="core/ink-kernel.js?v=20261214-1701"></script>
+<!-- 单文件动画契约检查（L2）：C1–C10 的唯一实现，浏览器与 scripts/check-anim.js 共用一份（必须先于 objects.js） -->
+<script src="core/animlint.js?v=20261214-1701"></script>
+<script src="core/objects.js?v=20261214-1701"></script>
+<script src="core/stickers.js?v=20261214-1701"></script>
+<script src="core/stencils.js?v=20261214-1701"></script>
+<script src="core/papers.js?v=20261214-1701"></script>
+<script src="core/papers-writing.js?v=20261214-1701"></script>
+<script src="core/papers-plan.js?v=20261214-1701"></script>
+<script src="core/papers-think.js?v=20261214-1701"></script>
+<script src="core/ctpl-kit.js?v=20261214-1701"></script>
+<script src="core/ctpl-lib.js?v=20261214-1701"></script>
+<script src="core/minimap.js?v=20261214-1701"></script>
+<script src="core/physshapes.js?v=20261214-1701"></script>
+<script src="core/physics-lines.js?v=20261214-1701"></script>
+<!-- 1.3.11 自定义图形：lint 是纯函数（UMD，可被 Node 自检），shapeself 负责存储/校验/注册/界面 -->
+<script src="core/shapeself-lint.js?v=20261214-1701"></script>
+<script src="core/shapeself.js?v=20261214-1701"></script>
+<script src="core/ampere-rails.js?v=20261214-1701"></script>
+<script src="core/teaching-scene.js?v=20261214-1701"></script>
+<script defer src="simhtml/three-r128.min.js"></script>
+<script defer src="simhtml/teaching-scene-3d.js"></script>
+<script defer src="core/teaching-figure-renderer.js?v=20261214-1701"></script>
+<script src="core/teaching-em-fields.js?v=20261214-1701"></script>
+<script src="core/teaching-em-reception.js?v=20261214-1701"></script>
+<script src="core/teaching-spectra.js?v=20261214-1701"></script>
+<script src="core/teaching-lorentz.js?v=20261214-1701"></script>
+<script src="core/teaching-lorentz-force.js?v=20261214-1701"></script>
+<script src="core/teaching-lenz-ring.js?v=20261214-1701"></script>
+<script src="core/teaching-lenz-coil.js?v=20261214-1701"></script>
+<script src="core/teaching-magnets.js?v=20261214-1701"></script>
+<script src="core/teaching-mhd-generator.js?v=20261214-1701"></script>
+<script src="core/teaching-galileo-ramps.js?v=20261214-1701"></script>
+<script src="core/teaching-wax-motion.js?v=20261214-1701"></script>
+<script src="core/teaching-force-sensors.js?v=20261214-1701"></script>
+<script src="core/teaching-cart-acceleration.js?v=20261214-1701"></script>
+<script src="core/teaching-train-flash.js?v=20261214-1701"></script>
+<script src="core/teaching-apparent-weight.js?v=20261214-1701"></script>
+<script src="core/teaching-static-friction.js?v=20261214-1701"></script>
+<script src="core/teaching-coulomb-balance.js?v=20261214-1701"></script>
+<script src="core/teaching-impulse-area.js?v=20261214-1701"></script>
+<script src="core/teaching-slit-meter.js?v=20261214-1701"></script>
+<script src="core/teaching-pendulum-gravity.js?v=20261214-1701"></script>
+<script src="core/teaching-spring-carts.js?v=20261214-1701"></script>
+<script src="core/teaching-potential-spacing.js?v=20261214-1701"></script>
+<script src="core/teaching-electron-fringes.js?v=20261214-1701"></script>
+<script src="core/teaching-reed-switch.js?v=20261214-1701"></script>
+<script src="core/teaching-capillary-rise.js?v=20261214-1701"></script>
+<script src="core/teaching-free-expansion.js?v=20261214-1701"></script>
+<script src="core/teaching-power-transmission.js?v=20261214-1701"></script>
+<script src="core/teaching-light-switch.js?v=20261214-1701"></script>
+<script src="core/teaching-magnetic-braking.js?v=20261214-1701"></script>
+<script src="core/teaching-hydrogen-isotopes.js?v=20261214-1701"></script>
+<script src="core/teaching-atom-shell.js?v=20261214-1701"></script>
+<script src="core/teaching-reflex-arc.js?v=20261214-1701"></script>
+<script src="core/teaching-earth-orbit.js?v=20261214-1701"></script>
+<script src="core/teaching-concave-lens.js?v=20261214-1701"></script>
+<script src="core/teaching-circle-vectors.js?v=20261214-1701"></script>
+<script src="core/teaching-gravity-balance.js?v=20261214-1701"></script>
+<script src="core/teaching-force-work.js?v=20261214-1701"></script>
+<script src="core/teaching-gravity-paths.js?v=20261214-1701"></script>
+<script src="core/teaching-fall-tubes.js?v=20261214-1701"></script>
+<script src="core/teaching-drinking-bird.js?v=20261214-1701"></script>
+<script src="core/teaching-car-power.js?v=20261214-1701"></script>
+<script src="core/teaching-joule-experiment.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-paper-tape.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-curling.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-jupiter.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-energy-tape.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-return-path.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-slope.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-cart-tape.js?v=20261214-1701"></script>
+<script src="core/teaching-cart-graph.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-reversal.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-signed-area.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-spring-scale.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-force-knot.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-wedge.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-ropes.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-horizontal.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-oblique.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-kepler.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-escape.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-work-energy.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-energy-slide.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-train-point.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-incline-strobe.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-variable-cart.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-newton-fit.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-units.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-squat.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-river.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-tangent.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-chain.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-dual-disk.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-delta-velocity.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-bridge.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-uphill.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-slip-threshold.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-sensor-pair.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-ramp-loss.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-torsion.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-potential-path.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-two-gates.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-measured-tape.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-toll.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-hanging-frame.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-separate.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-wax-accelerated.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-ski.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-strobe-disk.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-cavity.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-wind-power.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-cone.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-bank.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-tilt.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-equilibrium.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-bracket.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-components.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-wheels.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-rotor.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-rod.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-brakes.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-segments.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-axes.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-race.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-projectile-energy.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-half-loop.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-rough-path.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-tide.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-ramp-work.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-elevator.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-ladder.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-double.js?v=20261214-1701"></script>
+<script src="core/teaching-wm-more-twin-cart.js?v=20261214-1701"></script>
+<script src="core/teaching-we-scope.js?v=20261214-1701"></script>
+<script src="core/teaching-we-wire.js?v=20261214-1701"></script>
+<script src="core/teaching-we-generator.js?v=20261214-1701"></script>
+<script src="core/teaching-we-oscillator.js?v=20261214-1701"></script>
+<script src="core/teaching-we-metal.js?v=20261214-1701"></script>
+<script src="core/teaching-we-leaves.js?v=20261214-1701"></script>
+<script src="core/teaching-we-vector.js?v=20261214-1701"></script>
+<script src="core/teaching-we-shield.js?v=20261214-1701"></script>
+<script src="core/teaching-we-work.js?v=20261214-1701"></script>
+<script src="core/teaching-we-project.js?v=20261214-1701"></script>
+<script src="core/teaching-we-plates.js?v=20261214-1701"></script>
+<script src="core/teaching-we-lithium.js?v=20261214-1701"></script>
+<script src="core/teaching-we-drift.js?v=20261214-1701"></script>
+<script src="core/teaching-we-ohm.js?v=20261214-1701"></script>
+<script src="core/teaching-we-resistivity.js?v=20261214-1701"></script>
+<script src="core/teaching-we-meter.js?v=20261214-1701"></script>
+<script src="core/teaching-we-motor.js?v=20261214-1701"></script>
+<script src="core/teaching-we-load.js?v=20261214-1701"></script>
+<script src="core/teaching-we-fit.js?v=20261214-1701"></script>
+<script src="core/teaching-we-flux.js?v=20261214-1701"></script>
+<script src="core/teaching-we-induce.js?v=20261214-1701"></script>
+<script src="core/teaching-we-spectrum.js?v=20261214-1701"></script>
+<script src="core/teaching-we-orbit.js?v=20261214-1701"></script>
+<script src="core/teaching-we-cyclotron.js?v=20261214-1701"></script>
+<script src="core/teaching-we-rod.js?v=20261214-1701"></script>
+<script src="core/teaching-we-inductor.js?v=20261214-1701"></script>
+<script src="core/teaching-we-rms.js?v=20261214-1701"></script>
+<script src="core/teaching-we-transformer.js?v=20261214-1701"></script>
+<script src="core/teaching-we-bank.js?v=20261214-1701"></script>
+<script src="core/teaching-we-sort.js?v=20261214-1701"></script>
+<script src="core/teaching-we-pair.js?v=20261214-1701"></script>
+<script src="core/teaching-we-balls.js?v=20261214-1701"></script>
+<script src="core/teaching-we-rc.js?v=20261214-1701"></script>
+<script src="core/teaching-we-fruit.js?v=20261214-1701"></script>
+<script src="core/teaching-we-frame.js?v=20261214-1701"></script>
+<script src="core/teaching-we-drop.js?v=20261214-1701"></script>
+<script src="core/teaching-we-disk.js?v=20261214-1701"></script>
+<script src="core/teaching-we-scale.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-range.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-divider.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-bias.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-lux.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-starter.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-lighting.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-caliper.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-micrometer.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-capacitive.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-balance.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-shells.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-blackbox.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-thermostat.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-motion.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-zero.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-selector.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-nearby.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-retard.js?v=20261214-1701"></script>
+<script src="core/teaching-we-more-tubes.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-impact.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-water-waves.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-oil-film.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-boyle.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-brownian.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-maxwell.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-molecule.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-thermal.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-gas-laws.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-crystal.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-momentum.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-buffer.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-spring-pair.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-air-track.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-recoil.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-strobe.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-phase.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-osc-energy.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-pendulum.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-resonance.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-wave-train.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-wave-probe.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-ripple.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-doppler.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-glass-pins.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-fiber.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-interference.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-diffraction.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-polarizers.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-gravity-study.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-kettle.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-board-impact.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-tension.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-lake.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-superposition.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-wave-records.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-ray-geometry.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-pressure-head.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-gas-work.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-semicircle.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-sight.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-prisms.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-film.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-lloyd.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-damping.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-restoring.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-osc-graphs.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-pendulum-fit.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-wave-alias.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-spectrum.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-slot.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-cross.js?v=20261214-1701"></script>
+<script src="core/teaching-ww-more-analyzer.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-atomic.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-fields.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-labs.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-length-scale.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-fluids.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-spectra.js?v=20261214-1701"></script>
+<script src="core/teaching-wr-radio.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-static.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-inertia.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-cut.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-crate.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-board.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-turn.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-gap.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-moving-pulley.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-compression.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-pendulum.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-displacement.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-echo.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-car.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-curve-area.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-rail.js?v=20261214-1701"></script>
+<script src="core/teaching-mx-lunar.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-divide.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-strings.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-dust.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-sheet.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-bisect.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-slope.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-potential.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-curl.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-rotor.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-flight.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-slopes.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-block.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-junction.js?v=20261214-1701"></script>
+<script src="core/teaching-ex-fault.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-bounce.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-steps.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-static.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-range.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-tape.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-collision-plot.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-rice.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-drift.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-moving-pivot.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-coupled.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-trace.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-sound.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-fit.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-wave-front.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-catch.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-water-view.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-fiber.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-bundle.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-bragg.js?v=20261214-1701"></script>
+<script src="core/teaching-wx-scan.js?v=20261214-1701"></script>
+<script src="core/teaching-rx-thermal.js?v=20261214-1701"></script>
+<script src="core/teaching-rx-quantum.js?v=20261214-1701"></script>
+<script src="core/teaching-rx-nuclei.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-movement.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-observer.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-orbit.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-structures.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-waves.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-heat.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-electro.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-induction.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-instruments.js?v=20261214-1701"></script>
+<script src="core/teaching-zx-units.js?v=20261214-1701"></script>
+<script src="core/teaching-banked-curve.js?v=20261214-1701"></script>
+<script src="core/teaching-conic-section.js?v=20261214-1701"></script>
+<script src="core/teaching-curved-field-wire.js?v=20261214-1701"></script>
+<script src="core/teaching-suspended-coil.js?v=20261214-1701"></script>
+<script src="simhtml/sim-ampere-suspended-model.js"></script>
+<script src="core/physshapes-proj.js?v=20261214-1701"></script>
+<script src="core/chemshapes.js?v=20261214-1701"></script>
+<script src="core/chemshapes-ext.js?v=20261214-1701"></script>
+<script src="core/bioshapes.js?v=20261214-1701"></script>
+<script src="core/bioshapes-ext.js?v=20261214-1701"></script>
+<script src="core/geoshapes.js?v=20261214-1701"></script>
+<script src="core/basicshapes.js?v=20261214-1701"></script>
+<script src="core/shapes-agent-g.js?v=20261214-1701"></script>
+<script src="core/multimeter-dial-data.js?v=20261214-1701"></script>
+<script src="core/multimeter-face.js?v=20261214-1701"></script>
+<script src="core/multimeter-ranges.js?v=20261214-1701"></script>
+<script src="core/phys-em-internal-data.js?v=20261214-1701"></script>
+<script src="core/phys-em-internal.js?v=20261214-1701"></script>
+<script src="core/phys-em.js?v=20261214-1701"></script>
+<script src="core/phys-em-component-source.js?v=20261214-1701"></script>
+<script src="core/phys-em-components.js?v=20261214-1701"></script>
+<script src="core/phys-textbook-diagram-data.js?v=20261214-1701"></script>
+<script src="core/phys-spatial-diagram-data.js?v=20261214-1701"></script>
+<script src="core/math-spatial-diagram-data.js?v=20261214-1701"></script>
+<script src="core/math-native-diagram-data.js?v=20261214-1701"></script>
+<script src="simhtml/u-magnet-author.js"></script>
+<script src="core/phys-textbook-diagrams.js?v=20261219-1645"></script>
+<script src="core/phys-textbook-archive-source.js?v=20261214-1701"></script>
+<script src="core/phys-textbook-batch-source.js?v=20261214-1701"></script>
+<script src="core/phys-textbook-packs.js?v=20261214-1701"></script>
+<script src="core/circuit-wires.js?v=20261214-1701"></script>
+<!-- 便携白板扩展模型库（含 pm_hohmann 完整 76 模型；原 phys-pm.js 已合并，避免启动期重复解析 196KB） -->
+<script src="core/phys-pm-common.js?v=20261214-1701"></script>
+<script src="core/phys-pm-ext.js?v=20261214-1701"></script>
+<script src="core/mathshapes.js?v=20261214-1701"></script>
+<script src="core/formula-anchors.js?v=20261214-1701"></script>
+<script src="core/input.js?v=20261214-1701"></script>
+<script src="core/html-file-dependencies.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/formula-editor.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/formula-emphasis.css?v=20261214-1701">
+<script src="vendor/mathlive/mathlive.min.js?v=20261214-1701"></script>
+<script src="core/formula-palette.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/formula-arithmetic.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/formula-subjects.css?v=20261214-1701">
+<script src="core/formula-subjects.js?v=20261214-1701"></script>
+<script src="core/formula-arithmetic.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/formula-library.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/formula-hand.css?v=20261214-1701">
+<link rel="stylesheet" href="styles/formula-live.css?v=20261214-1701">
+<script src="core/formula-sources.js?v=20261214-1701"></script>
+<script src="core/formula-library.js?v=20261214-1701"></script>
+<script src="core/formula-dimensions.js?v=20261214-1701"></script>
+<script src="core/formula-model.js?v=20261214-1701"></script>
+<script src="core/formula-live.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/formula-calculation.css?v=20261214-1701">
+<script src="core/formula-calculation.js?v=20261214-1701"></script>
+<script src="core/formula-emphasis.js?v=20261214-1701"></script>
+<script src="core/formula-inline.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/text-inline.css?v=20261214-1701">
+<script src="core/text-inline.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/formula-structures.css?v=20261214-1701">
+<script src="core/formula-structures.js?v=20261214-1701"></script>
+<script src="core/formula-editor.js?v=20261214-1701"></script>
+<script src="core/importer.js?v=20261214-1701"></script>
+<script src="core/office-portable.js?v=20261214-1701"></script>
+<script src="core/agent/resource-routes.js?v=20261214-1701"></script>
+<script src="core/ai-credentials.js?v=20261214-1701"></script>
+<!-- 手写公式（在线识别）：只依赖 GW.dialog / formula 对象，必须在 importer 之后 -->
+<script src="core/formula-ocr.js?v=20261214-1701"></script>
+<!-- AI 中心（1.4.0）：所有 AI 能力的唯一入口（模型与密钥 / 免费网页版 / 框选动作） -->
+<script src="core/aictl.js?v=20261214-1701"></script>
+<script src="core/agent/runtime.js?v=20261214-1701"></script>
+<script src="core/agent/resources.js?v=20261214-1701"></script>
+<script src="core/agent/live.js?v=20261214-1701"></script>
+<script src="core/agent/resource-ui.js?v=20261214-1701"></script>
+<script src="core/agent/board-tools.js?v=20261214-1701"></script>
+<script src="core/aichat.js?v=20261214-1701"></script>
+<!-- 手写公式（逐符号写板 · 离线）：字符模板库 + 二维符号切分，1.0.19 恢复 -->
+<script src="core/inkformula.js?v=20261214-1701"></script>
+<script src="core/formula-hand.js?v=20261214-1701"></script>
+<!-- AI 选区引擎：把框选的笔迹认成规范图形 / 公式（原「AI 笔」的识别内核，1.4.0 起只由框选调用） -->
+<script src="core/ai-pen.js?v=20261214-1701"></script>
+<!-- 项目空间：多页导入文件的单页视图 / 翻页 / 页面索引（不改渲染循环，靠 hiddenIds + visibility） -->
+<script src="core/space.js?v=20261214-1701"></script>
+<!-- 板书转排版：复用 GW.ocr 的传输层，框选整块板书 → 云端 → text 对象 -->
+<script src="core/board2doc.js?v=20261214-1701"></script>
+<!-- 新手引导（1.4.3）：首次安装、免费说明点掉之后自动走一遍 -->
+<script src="core/onboard.js?v=20261214-1701"></script>
+<!-- 桌面画布（1.1.0）：新建一页，背景直接是实时桌面，画布上的工具全部可用 -->
+<script src="core/deskcanvas.js?v=20261214-1701"></script>
+<!-- 手机投屏（2.2.0）：手机屏幕/摄像头 → 桌面画布上的临时视图层（不进 items、不进保存导出） -->
+<script src="core/phonecast.js?v=20261214-1701"></script>
+<!-- 手机端投屏发送面板（2.2.1）：同一个菜单入口，手机扫码后选屏幕/摄像头，交给安卓原生采集 -->
+<script src="core/castphone.js?v=20261214-1701"></script>
+<!-- 电脑当发送端（2.2.1）：本机屏幕 → 另一台电脑 / 安卓接收端；同一份配对协议，只是方向相反 -->
+<script src="core/pcsend.js?v=20261214-1701"></script>
+<!-- AI 学习工具：出题 / 批改 / 摘要 / 讲解 / 讲义导出 / 函数画图 / 化学式（1.0.13） -->
+<script src="core/aistudy.js?v=20261214-1701"></script>
+<!-- 局域网协同：平板当第二块屏幕，两端同一份板书、都能写（桌面起服务，平板用 ?k= 进） -->
+<script src="core/lan-public.js?v=20261214-1701"></script>
+<script src="core/lan-teacher.js?v=20261214-1701"></script>
+<script src="core/lansync.js?v=20261214-1701"></script>
+<!-- 课堂增强（1.1.15）：回放 / 答题器 / 一节课容器（ClassIn 五条里的 R1/R3/R4） -->
+<script src="core/classroom.js?v=20261214-1701"></script>
+<!-- 录课（1.1.18）：画面 + 系统声 + 麦克风 → WebM，边录边落盘（要在 classroom.js 之后，用同一个课堂工具格子） -->
+<script src="core/lessonrec.js?v=20261214-1701"></script>
+<!-- AI 节点：把工作流做成画布上的一个项目，写提示词就地生成公式/题目/插图（1.3.0） -->
+<script src="core/ainodes.js?v=20261214-1701"></script>
+<!-- 2.1.1：本机默认配置真值快照（111 项），必须在 storage.js 之前装载 -->
+<script src="core/factory-defaults.js?v=20261214-1701"></script>
+<script src="core/storage.js?v=20261214-1701"></script>
+<!-- 2.7.2：撤销记录跨重启 —— 每次成功保存后把当时的 undo/redo 另存进 localStorage，
+     重开同一份文档时装回；必须在 storage.js 之后（load/save 里要调它），不认识就静默跳过。 -->
+<script src="core/history-store.js?v=20261214-1701"></script>
+<!-- 1.5.3（P2）：课件资源依赖检查 + 可携带课件包（assets/ + manifest.json + 相对引用 data.rel） -->
+<script src="core/deps.js?v=20261214-1701"></script>
+<!-- 取样复用架（1.3.0 R7）：localStorage['gewu.shelf']，跨页/跨文件/重启共用；复制与截图都会进架 -->
+<script src="core/shelf.js?v=20261214-1701"></script>
+<script src="core/geotools.js?v=20261214-1701"></script>
+<script src="core/classtools.js?v=20261214-1701"></script>
+<script src="core/resources.js?v=20261214-1701"></script>
+<!-- 作者作品仅收录目录 -->
+<script defer src="core/works-data.js?v=20261219-1645"></script>
+<script src="core/authorworks.js?v=20261219-1645"></script>
+<!-- 动画上的批注层（R3）：笔迹归一化存在 o.data.ann，跟着对象缩放走 -->
+<script src="core/annot.js?v=20261214-1701"></script>
+<!-- .gwanim 单文件动画包（L3）：zip(anim.html + meta.json + preview.png)，运行期零依赖 -->
+<script src="core/gwanim.js?v=20261214-1701"></script>
+<!-- PPT 动画效果登记表（R4）：把 presetID/filter 翻译成 fade/fly/wipe/split/blinds/zoom 六个原语 -->
+<script src="core/pptx-fx.js?v=20261214-1701"></script>
+<!-- PPT 动画可编辑规格引擎（P0+P1 触发器）：纯函数 UMD，必须在 pptx.js 之前 -->
+<script src="core/pptx-anim.js?v=20261214-1701"></script>
+<!-- 原生可编辑课件引擎（希沃模式数据模型 + 渲染 + PPTX 拆解） -->
+<script src="core/slide-widgets.js?v=20261214-1701"></script>
+<script src="core/slide-deck.js?v=20261214-1701"></script>
+<script src="core/pptx.js?v=20261214-1701"></script>
+<!-- PPT 动画编辑器界面（#ppt-ed）：对标 WPS/Office/希沃交互 -->
+<script src="core/pptx-anim-editor.js?v=20261214-1701"></script>
+<!-- 希沃式全屏课件编辑器（#gw-se）：每页自由编辑 + 全量数理素材嵌入 -->
+<script src="core/slide-editor.js?v=20261214-1701"></script>
+<!-- 「数理无限课件」无限画布原生课件引擎（核心数据与动画求值 + 画框/导图/活动/表格 + 路径编排与放映） -->
+<script src="core/courseware-core.js?v=20261214-1701"></script>
+<script src="core/courseware-objects.js?v=20261214-1701"></script>
+<script src="core/courseware.js?v=20261214-1701"></script>
+<!-- 单文件动画的沙箱预览 + 一键入库（L2）：sandbox="allow-scripts" 无 allow-same-origin，先看再入库 -->
+<script src="core/animpreview.js?v=20261214-1701"></script>
+<!-- 1.3.2：有界磁场里的带电粒子（洛伦兹力 → 匀速圆周运动，出界走直线） -->
+<script src="core/lorentz.js?v=20261214-1701"></script>
+<script src="core/export.js?v=20261214-1701"></script>
+<script src="core/search.js?v=20261214-1701"></script>
+<!-- 记忆卡（1.6.7）：卡片数据 + 盒子阶梯复习（纯逻辑，界面在 app.js 的 GW.showCards） -->
+<script src="core/cards.js?v=20261214-1701"></script>
+<script src="core/perfcheck.js?v=20261214-1701"></script>
+<!-- 透明批注层（1.1.14）：?overlay=1 时接管外壳 —— 全透明背景 + 四角/底栏/悬浮球全开 -->
+<script src="core/overlay.js?v=20261214-1701"></script>
+<!-- 统一物理模型注册中心（阶段一）：目录/能力声明/旧记录反查/纯构造，不改旧注册表 -->
+<script src="core/physics-models.js?v=20261214-1701"></script>
+<!-- 同页批量插入命令（阶段二）：菜单与 AI 共用 GW.physicsBatch.insert -->
+<script src="core/physics-batch.js?v=20261214-1701"></script>
+<!-- SVG 网页试点状态桥与真实静态导出（阶段四） -->
+<script src="core/physics-adapter-web.js?v=20261214-1701"></script>
+<!-- 2.0 万能插入（Ctrl+K）：图形 / 数学图形 / 仿真 / 本课件内容 一个入口 -->
+<script src="core/material-taxonomy.js?v=20261214-1701"></script>
+<!-- 2.7.2 物理图形按人教版章节重分类（数据层 + 面板章节视图/课前选章/本课快捷条） -->
+<script src="core/phys-chapters.js?v=20261214-1701"></script>
+<script src="core/physics-solution-data.js?v=20261214-1701"></script>
+<script src="core/physics-solutions.js?v=20261214-1701"></script>
+<script src="core/material-adapters.js?v=20261214-1701"></script>
+<script src="core/material-catalog.js?v=20261214-1701"></script>
+<script src="core/figure-simulations.js?v=20261214-1701"></script>
+<script src="core/palette.js?v=20261214-1701"></script>
+<!-- 2.0.9 图形面板「所见即所得」缩略图：走真实渲染管线（renderThumb → drawItem），
+     不另画图标。必须排在 physshapes / stencils / board 之后、app.js 之前。 -->
+<script src="core/shape-thumbs.js?v=20261214-1701"></script>
+<!-- 2.6.6 任务 B：学科素材中心（多级导航、能力筛选、主题家族、懒加载真实缩略图） -->
+<script src="core/material-center.js?v=20261214-1701"></script>
+<!-- 2.3 教学情景编排：纯归约层（lesson-scene.js）在前，UI 与会话（lesson-ui.js）在后；
+     两者都必须在 board.js 之后（用 GW.commit / GW.page），且在 app.js 之前（app 装配入口）。 -->
+<script src="core/lesson-scene.js?v=20261214-1701"></script>
+<script src="core/lesson-ui.js?v=20261214-1701"></script>
+<!-- 仿真能力统一只读判定（E1）：必须在 physics-models.js 之后、free-lab.js 之前 -->
+<script src="core/sim-caps.js?v=20261214-1701"></script>
+<!-- 2.5 自由实验室：控制层 + 数据层。必须在 physics-models.js 之后（读模型描述符）、
+     app.js 之前（app 装配入口与菜单会用到 GW.freeLab）。 -->
+<script src="core/free-lab.js?v=20261214-1701"></script>
+<!-- 2.6 AI 备课 B 阶段：校验/应用计划（lesson-prep-core.js，Node 与浏览器共用同一份）
+     在前，面板（lesson-prep.js）在后；两者都要在 physics-models.js / physics-batch.js
+     之后（面板要读模型描述符与批量插入），app.js 之前（app 装配菜单入口）。 -->
+<script src="core/lesson-prep-core.js?v=20261214-1701"></script>
+<script src="core/lesson-prep.js?v=20261214-1701"></script>
+<!-- 2.4 物理联动：引擎（physics-links.js，联动组时钟/绑定校验/快照）在前，
+     教师入口面板（physics-links-ui.js）在后。引擎在 physics-models.js 之后
+     （读模型描述符），两者都在 app.js 之前（app 装配菜单入口与复制页重映射）。 -->
+<script src="core/physics-links.js?v=20261214-1701"></script>
+<script src="core/physics-links-ui.js?v=20261214-1701"></script>
+<!-- E2 统一备课面板外壳：整合 AI 生成 / 教学步骤 / 联动与实验，位于 physics-links-ui.js 之后、app.js 之前 -->
+<script src="core/teach-hub.js?v=20261214-1701"></script>
+<script src="core/resource-preview.js?v=20261214-1701"></script>
+<script src="core/html-courseware.js?v=20261214-1701"></script>
+<script src="core/html-courseware-binding.js?v=20261214-1701"></script>
+<script src="core/figure-native-stage.js?v=20261214-1701"></script>
+<script src="core/standalone-figure-scene.js?v=20261214-1701"></script>
+<script src="core/figure-scene-files.js?v=20261214-1701"></script>
+<script src="core/lab-figure-scene.js?v=20261214-1701"></script>
+<script src="core/ampere-rails-courseware.js?v=20261214-1701"></script>
+<script src="core/flux-figure-courseware.js?v=20261214-1701"></script>
+<script src="courseware/rail-figure-controls.js"></script>
+<script src="core/figure-rail-stage.js?v=20261214-1701"></script>
+<script src="courseware/apparatus-controls.js"></script>
+<script src="core/figure-apparatus-stage.js?v=20261214-1701"></script>
+<script src="core/figure-teaching-stage.js?v=20261214-1701"></script>
+<!-- 内置仿真（SIMS 清单由 app.js 动态加载，缺失的文件会被跳过） -->
+<script src="core/ui-backdrop.js?v=20261214-1701"></script>
+<script src="core/phys-chapter-ui.js?v=20261214-1701"></script>
+<script src="core/writing-engine.js?v=20261214-1701"></script>
+<script src="core/writing.js?v=20261214-1701"></script>
+<script src="core/writing-detail.js?v=20261214-1701"></script>
+<script src="core/writing-navigation.js?v=20261214-1701"></script>
+<script src="core/writing-scratch.js?v=20261214-1701"></script>
+<script src="core/writing-edit.js?v=20261214-1701"></script>
+<script src="core/writing-profiles.js?v=20261214-1701"></script>
+<script src="core/writing-trial.js?v=20261214-1701"></script>
+<script src="core/gwjson-bridge.js?v=20261214-1701"></script>
+<script src="core/gwjson-ui.js?v=20261214-1701"></script>
+<link rel="stylesheet" href="styles/board-writing.css?v=20261214-1701">
+<script src="core/board-writing.js?v=20261214-1701"></script>
+<script src="core/app.js?v=20261219-1645"></script>
+<script src="core/physics-solution-panel.js?v=20261214-1701"></script>
+<script src="core/tpl-ui.js?v=20261214-1701"></script>
+<script src="core/docui.js?v=20261214-1701"></script>
+</body>
+</html>
+
+

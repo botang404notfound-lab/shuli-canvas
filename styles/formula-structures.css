@@ -1,0 +1,27 @@
+.fe-matrix-picker { display: contents; }
+.fe-matrix-picker > .fe-matrix-panel { order: 1; flex-basis: 100%; }
+.fe-matrix-panel { color: var(--ink-2); font-size: 13px; }
+.fe-matrix-grid {
+  display: grid;
+  gap: 3px;
+  width: min(100%, 270px);
+  padding: 3px 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fe-matrix-line { display: grid; grid-template-columns: repeat(var(--matrix-cols), minmax(0, 1fr)); gap: 3px; }
+.fe-matrix-cell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--menu-tile,var(--panel));
+  cursor: crosshair;
+}
+.fe-matrix-cell.is-lit { background: #0f9d8a44; border-color: var(--accent); }
+.fe-matrix-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fe-matrix-size { display: block; margin-top: 2px; }
+.fe-structure-tools > span { color: var(--ink-2); font-size: 13px; }

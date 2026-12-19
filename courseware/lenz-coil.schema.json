@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "params",
+    "view",
+    "playing"
+  ],
+  "properties": {
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "winding",
+        "pole",
+        "direction",
+        "speed",
+        "turns",
+        "resistance",
+        "position",
+        "original",
+        "induced",
+        "current",
+        "lines"
+      ],
+      "properties": {
+        "winding": {
+          "type": "integer",
+          "enum": [
+            1,
+            -1
+          ],
+          "default": 1,
+          "title": "绕线方向（从下向上，俯视）"
+        },
+        "pole": {
+          "type": "integer",
+          "enum": [
+            1,
+            -1
+          ],
+          "default": 1,
+          "title": "朝下磁极"
+        },
+        "direction": {
+          "type": "integer",
+          "enum": [
+            -1,
+            0,
+            1
+          ],
+          "default": -1,
+          "title": "磁铁运动方向"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 0.3,
+          "default": 0.1,
+          "title": "速度 v"
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12,
+          "default": 4,
+          "title": "线圈匝数 N"
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10,
+          "title": "电阻 R"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0.035,
+          "maximum": 0.4,
+          "default": 0.22,
+          "title": "磁铁中心高度 z"
+        },
+        "original": {
+          "type": "boolean",
+          "default": true,
+          "title": "原磁场"
+        },
+        "induced": {
+          "type": "boolean",
+          "default": true,
+          "title": "感应磁场"
+        },
+        "current": {
+          "type": "boolean",
+          "default": true,
+          "title": "电流方向"
+        },
+        "lines": {
+          "type": "boolean",
+          "default": true,
+          "title": "磁感线"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yaw",
+        "pitch",
+        "zoom",
+        "mode"
+      ],
+      "properties": {
+        "yaw": {
+          "type": "number",
+          "default": -0.72
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -1.4,
+          "maximum": 1.4,
+          "default": 0.4
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 3,
+          "default": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "3d",
+            "front",
+            "side",
+            "top"
+          ],
+          "default": "3d"
+        }
+      }
+    },
+    "playing": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

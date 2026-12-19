@@ -1,0 +1,256 @@
+/* 3D 物理/空间几何仿真 · 统一 C1 右栏模板（对齐「匀变速直线运动」规范）
+ * 顶栏 #bar（标题 + 唯一收起按钮 #panel-toggle） + 左全高 WebGL 视口 #stage + 右固定 290px 分组参数栏 #panel。
+ * 原先散落在顶栏的按钮与右侧悬浮 HUD 读数卡全部收进右栏分组卡片。
+ */
+@import url('sim-unified.css');
+
+html.gw-fixed-projection #bar,
+html.gw-fixed-projection #u3d-app > aside#panel.panel,
+html.gw-fixed-projection .hint {
+  display: none !important;
+}
+html.gw-fixed-projection #u3d-app {
+  position: fixed;
+  inset: 0;
+}
+
+html, body {
+  height: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: var(--u-bg) !important;
+  color: var(--u-text) !important;
+}
+
+body {
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: var(--u-font) !important;
+}
+
+.topbar {
+  display: none !important;
+}
+
+#u3d-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+#u3d-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--u-stage);
+  overflow: hidden;
+}
+
+#u3d-stage > #gl {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+#u3d-stage > .hint {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 12px !important;
+  transform: translateX(-50%) !important;
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  background: rgba(8, 8, 8, 0.78) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 999px !important;
+  color: var(--u-muted) !important;
+  font-size: 12px !important;
+  pointer-events: none !important;
+  white-space: nowrap;
+  z-index: 4;
+  transition: opacity 0.6s ease;
+}
+#u3d-stage > .hint.u-fade { opacity: 0; }
+html[data-theme="light"] #u3d-stage > .hint,
+html.gw-sim-light #u3d-stage > .hint {
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* 右侧统一参数栏（覆盖原左侧浮层样式） */
+aside#panel.panel {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  flex: 0 0 var(--u-panel-w) !important;
+  width: var(--u-panel-w) !important;
+  max-width: var(--u-panel-w) !important;
+  max-height: none !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-left: 2px solid var(--u-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  background: var(--u-panel) !important;
+  padding: 10px 12px 16px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  z-index: 5;
+}
+
+body.panel-hidden aside#panel.panel,
+aside#panel.panel.collapsed {
+  display: none !important;
+}
+
+/* 原 .sec 章节块直接转为统一卡片 */
+aside#panel.panel .sec {
+  margin: 0 !important;
+  padding: 11px !important;
+  background: var(--u-card) !important;
+  border: 1.5px solid var(--u-border) !important;
+  border-radius: 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+aside#panel.panel .sec-t {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--u-group-t) !important;
+  letter-spacing: 0.5px;
+  font-family: var(--u-kai);
+  margin: 0 !important;
+}
+
+aside#panel.panel .ctrl {
+  margin: 0 !important;
+}
+aside#panel.panel .ctrl-h {
+  font-size: 13px !important;
+  margin-bottom: 2px !important;
+}
+aside#panel.panel .ctrl-h span:first-child {
+  color: var(--u-text) !important;
+}
+aside#panel.panel .ctrl-h b {
+  color: var(--u-accent) !important;
+  font-size: 13.5px !important;
+}
+
+aside#panel.panel .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  background: var(--u-ctrl);
+  border: 1px solid var(--u-border);
+  border-radius: 10px;
+  padding: 3px;
+}
+aside#panel.panel .seg .btn {
+  flex: 1 1 auto !important;
+  min-width: 64px !important;
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 5px 8px !important;
+  font-size: 12.5px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--u-muted) !important;
+  border-radius: 7px !important;
+}
+aside#panel.panel .seg .btn.on {
+  background: var(--u-primary) !important;
+  color: #ffffff !important;
+}
+
+aside#panel.panel .u-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+aside#panel.panel .u-btn-row > button {
+  flex: 1 1 calc(33.3% - 4px);
+  min-width: 72px;
+  height: auto !important;
+  min-height: 34px !important;
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+}
+aside#panel.panel .u-btn-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+aside#panel.panel .u-btn-grid2 > button {
+  height: auto !important;
+  min-height: 32px !important;
+  padding: 5px 8px !important;
+  font-size: 12.5px !important;
+}
+
+aside#panel.panel .chk {
+  font-size: 13px !important;
+  color: var(--u-text) !important;
+  margin: 2px 0 !important;
+}
+
+/* 原悬浮 .hud 读数卡收进右栏卡片内 */
+aside#panel.panel .hud {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  background: transparent !important;
+}
+
+aside#panel.panel .hud .kv .k {
+  color: var(--u-muted) !important;
+  font-size: 11.5px !important;
+}
+aside#panel.panel .hud .kv .v {
+  font-size: 13.5px !important;
+}
+aside#panel.panel .hud .mini-chart {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u-border);
+}
+aside#panel.panel .hud .mini-chart canvas {
+  width: 100% !important;
+  height: 104px !important;
+}
+
+#btnPanel { display: none !important; }
+
+@media (max-width: 560px) {
+  #u3d-app { flex-direction: column; }
+  aside#panel.panel {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 46% !important;
+    border-left: 0 !important;
+    border-top: 2px solid var(--u-border) !important;
+  }
+}

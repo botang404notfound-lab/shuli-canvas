@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换向开关与电容器充放电 · 3D</title>
+<link rel="stylesheet" href="sim-3d-unified.css">
+<link rel="stylesheet" href="teaching-scene.css">
+</head>
+<body data-scene="weRc">
+<div class="topbar"><div class="brand"><h1>换向开关与电容器充放电</h1><span class="tag">电容器 · 充放电、分电荷与图像辨析</span></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<aside id="panel" class="panel" aria-label="仿真参数"></aside>
+<script src="three-r128.min.js"></script>
+<script src="../core/teaching-scene.js"></script>
+<script src="../core/typo.js"></script>
+<script src="../core/teaching-we-rc.js"></script>
+<script src="sim-3d-unified.js"></script>
+<script src="teaching-scene-3d.js"></script>
+<script src="teaching-scene-page.js"></script>
+<script>(()=>{const e=GWTeachingScenes.weRc,t=document.querySelector("#parameter-mode"),n=document.querySelector("#parameter-stage"),o=document.querySelector('input[aria-label="演示时间"]'),r=document.querySelector("#panel .u-btn-row"),c=[...document.querySelectorAll("#panel button")],s=c.filter(t=>Object.hasOwn(e.actions,t.textContent)),a=[r.children[0],r.children[1],...r.parentNode.querySelectorAll("label")];function sync(){const o={mode:Number(t.value),stage:Number(n.value)};for(const e of a)e.style.display=o.mode>=3?"none":"";for(const[t,n]of s.entries()){const r=t<4?o.mode<2:t<6?o.mode===2:o.mode===3;n.style.display=r?"":"none",n.disabled=r&&o.mode===3&&e.actions[n.textContent](o)===o}const r=s[0].closest("section");r.style.display=o.mode>=4&&!c.some(e=>e.textContent==="模型默认")?"none":""}t.addEventListener("input",()=>{o.value=0,o.dispatchEvent(new Event("input"))}),new MutationObserver(sync).observe(document.querySelector(".teaching-readout").parentNode,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["data-source"]}),sync()})();</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倾斜磁场中的金属杆 · 物理仿真</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../styles/kit.css">
+<link rel="stylesheet" href="sim-page.css">
+<link rel="stylesheet" href="../sim-unified.css">
+<style>
+  html, body, .gw-sim { background: var(--u-bg) !important; color: var(--u-text) !important; }
+  .gw-sim-stage { background: var(--u-stage) !important; }
+  .gw-sim-stage > canvas[hidden] { display: none; }
+  .ampere-webgl { width: 100%; height: 100%; cursor: grab; }
+  .ampere-webgl:active { cursor: grabbing; }
+  .ampere-webgl:focus-visible { outline: 2px solid var(--u-accent); outline-offset: -3px; }
+  .gw-sim-panel { background: var(--u-panel) !important; color: var(--u-text) !important; border-color: var(--u-border) !important; }
+  .gw-sim-panel .gw-slider, .gw-sim-panel .gw-readout { color: var(--u-text) !important; }
+  .gw-sim-panel [hidden] { display: none !important; }
+  .gw-readout b, .gw-sl-val { color: var(--u-accent); }
+  .gw-sim .unit { color: var(--u-muted); }
+  .gw-sim-panel .gw-seg { background: var(--u-ctrl) !important; }
+  .gw-sim-panel .gw-seg button { min-width: 0; padding-inline: 3px; }
+  .gw-sim-panel button:focus-visible, .gw-sim-panel input:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; }
+  .ampere-note { color: var(--u-muted); font-size: 13px; line-height: 1.55; }
+  .gw-ampere-rails-inline #bar,
+  .gw-ampere-rails-inline .gw-sim-panel,
+  .gw-ampere-rails-inline .gw-sim-toggle { display: none !important; }
+  .gw-ampere-rails-inline #host { height: 100vh !important; }
+  @media (max-width: 600px) {
+    .sim-root { flex-direction: column; }
+    .gw-sim-stage { min-height: 0; }
+    .gw-sim-panel { width: 100% !important; max-height: 55%; border-left: 0 !important; border-top: 1px solid var(--u-border) !important; }
+  }
+</style>
+</head>
+<body>
+<header id="bar" class="u-bar"><b>倾斜磁场中的金属杆</b><span>安培力 · 图 1–5</span></header>
+<main id="host"></main>
+<script src="../../core/kit.js"></script>
+<script src="../../core/typo.js"></script>
+<script src="../../core/ampere-rails.js"></script>
+<script src="../three-r128.min.js"></script>
+<script src="../teaching-scene-3d.js"></script>
+<script src="phy-ampere-rails-3d.js"></script>
+<script src="phy-ampere-rails.js"></script>
+<script src="sim-shell.js"></script>
+<script>parent!==window&&location.protocol==="blob:"&&(window.__gwSimSyncInstalled=!0);const ampereRails=SimShell.boot("phy-ampere-rails");window.__sim={setBackground:ampereRails.setBackground};</script>
+<script src="../../courseware/courseware-client.js"></script>
+<script src="../../core/ampere-rails-courseware.js"></script>
+</body>
+</html>

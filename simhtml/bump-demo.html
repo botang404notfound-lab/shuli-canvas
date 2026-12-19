@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>两球碰撞 · 地面参考系弹塑性形变演示</title>
+<link rel="stylesheet" href="dark-fix.css">
+<style>
+  :root{
+    --bg:#080c14; --panel:#0f1522; --line:#1c2740;
+    --blue:#4dabf7; --accent:#7ec4ff; --dim:#8ea3c4;
+    --ok:#51cf66; --move:#ff9f43; --fly:#e599f7; --warn:#ffb454;
+    --track:#1e2a40;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:var(--bg);color:#c8d8ef;overflow:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .m{
+    font-family:"Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    font-style:italic;letter-spacing:.01em;
+  }
+  .m sub,.m sup{font-style:normal;font-size:.72em;}
+  sub,sup{font-size:.72em;}
+
+  .app{display:flex;width:100%;height:100vh;height:100dvh;}
+  .stage{position:relative;flex:1 1 auto;min-width:0;min-height:0;}
+  #cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+  #cv:active{cursor:grabbing;}
+
+  .panel{
+    flex:0 0 312px;width:312px;
+    background:var(--panel);border-left:1px solid var(--line);
+    padding:16px 16px 22px;overflow-y:auto;overflow-x:hidden;
+  }
+  .panel::-webkit-scrollbar{width:8px;}
+  .panel::-webkit-scrollbar-thumb{background:#1c2740;border-radius:4px;}
+
+  .head{margin-bottom:14px;}
+  .head h1{margin:0 0 3px;font-size:15px;font-weight:650;color:#dbe9fb;letter-spacing:.02em;}
+  .head p{margin:0;font-size:11.5px;color:#5f7a9e;}
+  .head .ref{
+    display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;
+    background:#12203a;border:1px solid var(--line);
+    color:#7ec4ff;font-size:10px;letter-spacing:.04em;
+  }
+
+  .readout{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px;}
+  .item{
+    display:flex;align-items:center;justify-content:space-between;
+    line-height:12.5px;padding:4px 0;font-size:12px;
+  }
+  .item > span{color:#7c90ad;display:flex;align-items:baseline;gap:1px;}
+  .item > b{
+    font-weight:600;color:#dbe9fb;font-variant-numeric:tabular-nums;
+    font-size:12px;letter-spacing:.01em;
+  }
+  .item > b.moving{color:var(--move);}
+  .item > b.static{color:var(--ok);}
+  .item > b.flying{color:var(--fly);}
+  .item > b.warn{color:var(--warn);}
+
+  .ctrl{margin-bottom:13px;}
+  .ctrl .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px;}
+  .ctrl .row label{font-size:12.5px;color:#8ea3c4;display:flex;align-items:baseline;gap:1px;}
+  .ctrl .row b{font-size:12.5px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;display:block;width:100%;height:4px;
+    border-radius:2px;background:var(--track);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--blue);border:2px solid #0b1220;
+    box-shadow:0 0 0 3px rgba(77,171,247,.16),0 0 10px rgba(77,171,247,.6);
+    cursor:pointer;transition:box-shadow .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{
+    box-shadow:0 0 0 4px rgba(77,171,247,.24),0 0 14px rgba(77,171,247,.85);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:11px;height:11px;border-radius:50%;background:var(--blue);border:2px solid #0b1220;
+    box-shadow:0 0 0 3px rgba(77,171,247,.16),0 0 10px rgba(77,171,247,.6);cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--track);}
+
+  .seg{display:flex;gap:6px;}
+  .seg button{
+    flex:1 1 0;min-width:0;padding:7px 0;border-radius:6px;
+    border:1px solid #22334f;background:#1e2a40;color:#8ea3c4;
+    font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;
+    cursor:pointer;
+    transition:filter .15s,transform .08s,background .15s,color .15s,border-color .15s;
+  }
+  .seg button:hover{filter:brightness(1.25);}
+  .seg button:active{transform:scale(.97);}
+  .seg button.on{
+    background:linear-gradient(180deg,#1d4e7d 0%,#16395c 100%);
+    border-color:#2a5f93;color:#d8ecff;
+    box-shadow:0 0 10px rgba(77,171,247,.22);
+  }
+
+  .switch{display:flex;align-items:center;gap:9px;margin:4px 0 14px;cursor:pointer;
+    font-size:12.5px;color:#8ea3c4;user-select:none;}
+  .switch input[hidden]{display:none;}
+  .switch .box{position:relative;flex:0 0 auto;width:34px;height:18px;border-radius:9px;
+    background:var(--track);transition:background .18s;}
+  .switch .box::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;
+    border-radius:50%;background:#5c7ba6;transition:transform .18s,background .18s;}
+  .switch input:checked + .box{background:#1d4e7d;}
+  .switch input:checked + .box::after{transform:translateX(16px);background:var(--blue);
+    box-shadow:0 0 8px rgba(77,171,247,.8);}
+
+  .btn-row{display:flex;gap:8px;align-items:stretch;}
+  #release{
+    flex:1 1 auto;min-width:0;
+    padding:11px;border:1px solid #2a5f93;border-radius:8px;
+    background:linear-gradient(180deg,#1d4e7d 0%,#16395c 100%);
+    color:#d8ecff;font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.08em;
+    cursor:pointer;transition:filter .15s,transform .08s;
+  }
+  #release:hover{filter:brightness(1.2);}
+  #release:active{transform:scale(.985);}
+
+  #pause{
+    flex:0 0 auto;padding:11px 13px;
+    border:1px solid #22334f;border-radius:8px;
+    background:#1e2a40;color:#8ea3c4;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.06em;
+    cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s,transform .08s,box-shadow .15s;
+  }
+  #pause:hover:not(:disabled){background:#243450;color:#c8d8ef;border-color:#2c3f5e;}
+  #pause:active:not(:disabled){transform:scale(.985);}
+  #pause:disabled{opacity:.42;cursor:not-allowed;}
+  #pause.active{
+    background:linear-gradient(180deg,#1d4e7d 0%,#16395c 100%);
+    border-color:#2a5f93;color:#d8ecff;
+    box-shadow:0 0 10px rgba(77,171,247,.28);
+  }
+
+  #reset{
+    flex:0 0 auto;padding:11px 15px;
+    border:1px solid #22334f;border-radius:8px;
+    background:#1e2a40;color:#8ea3c4;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;
+    cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s,transform .08s;
+  }
+  #reset:hover{background:#243450;color:#c8d8ef;border-color:#2c3f5e;}
+  #reset:active{transform:scale(.985);}
+
+  .hint{
+    max-height:0;opacity:0;overflow:hidden;margin-top:0;padding:0 10px;
+    background:#12203a;border:1px solid var(--line);border-radius:7px;
+    color:#8ea3c4;font-size:12px;line-height:1.6;
+    transition:max-height .26s ease,opacity .26s ease,padding .26s ease,margin .26s ease;
+  }
+  .hint.show{max-height:96px;opacity:1;padding:8px 10px;margin-top:10px;}
+
+  @media (max-width:760px){
+    .app{flex-direction:column;}
+    .stage{flex:0 0 52%;height:52%;}
+    .panel{flex:0 0 48%;width:100%;height:48%;border-left:none;border-top:1px solid var(--line);
+      padding:12px 14px 18px;}
+    .head{margin-bottom:10px;}
+    .head h1{font-size:14px;}
+    .ctrl{margin-bottom:10px;}
+    .item{padding:3px 0;}
+    .seg button{padding:6px 0;font-size:11px;}
+    #release{padding:10px;font-size:13px;}
+    #pause{padding:10px 11px;font-size:12.5px;}
+    #reset{padding:10px 12px;font-size:12.5px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="stage"><canvas id="cv"></canvas></div>
+
+  <aside class="panel">
+    <div class="head">
+      <h1>两球碰撞<span class="ref">参考系：地面</span></h1>
+      <p>弹塑性形变 · 恢复系数控制</p>
+    </div>
+
+    <div class="readout">
+      <div class="item"><span>状态</span><b id="rState" class="static">待发射</b></div>
+      <div class="item"><span>碰撞类型</span><b id="rType" class="static">弹性</b></div>
+      <div class="item"><span><span class="m">v</span><sub>1</sub></span><b id="rV1">0.00 m/s</b></div>
+      <div class="item"><span><span class="m">v</span><sub>2</sub></span><b id="rV2">0.00 m/s</b></div>
+      <div class="item"><span><span class="m">v</span><sub>1</sub>′</span><b id="rV1p">0.00 m/s</b></div>
+      <div class="item"><span><span class="m">v</span><sub>2</sub>′</span><b id="rV2p">0.00 m/s</b></div>
+      <div class="item"><span>动能损失 <span class="m">ΔE</span><sub>k</sub></span><b id="rDE">0.00 J</b></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>质量 <span class="m">m</span><sub>1</sub></label><b id="m1Val">1.0 kg</b></div>
+      <input type="range" id="m1" min="0.5" max="4" step="0.1" value="1">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>质量 <span class="m">m</span><sub>2</sub></label><b id="m2Val">1.0 kg</b></div>
+      <input type="range" id="m2" min="0.5" max="4" step="0.1" value="1">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>初速 <span class="m">v</span><sub>1</sub></label><b id="v1Val">3.0 m/s</b></div>
+      <input type="range" id="v1" min="0" max="6" step="0.1" value="3">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>初速 <span class="m">v</span><sub>2</sub></label><b id="v2Val">-3.0 m/s</b></div>
+      <input type="range" id="v2" min="-6" max="0" step="0.1" value="-3">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>恢复系数 <span class="m">e</span></label><b id="eVal">1.00</b></div>
+      <input type="range" id="e" min="0" max="1" step="0.05" value="1">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><label>动画速度</label><b id="speedVal">1×</b></div>
+      <div class="seg" id="speedSeg">
+        <button type="button" data-speed="0.25">0.25×</button>
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="0.75">0.75×</button>
+        <button type="button" data-speed="1" class="on">1×</button>
+      </div>
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" id="showVel" hidden checked>
+      <span class="box"></span>
+      <span>显示速度矢量</span>
+    </label>
+
+    <div class="btn-row">
+      <button id="release">释 放</button>
+      <button id="pause" disabled>暂 停</button>
+      <button id="reset">复 位</button>
+    </div>
+
+    <div class="hint" id="hint"></div>
+  </aside>
+</div>
+
+<script>(function(){"use strict";var el=function(e){return document.getElementById(e)};function sign(e){return e<0?-1:1}function clamp(e,t,a){return e<t?t:e>a?a:e}function mixColor(e,t,a){var r=parseInt(e.slice(1),16),i=r>>16&255,n=r>>8&255,o=r&255,l=t[0],s=t[1],d=t[2];return"rgb("+Math.round(i+(l-i)*a)+","+Math.round(n+(s-n)*a)+","+Math.round(o+(d-o)*a)+")"}var e=.45,t=-.45,a=5,r=2.2,i=60,n=90,o=.8,l=.0125,s=.55,d=.46,c={mode:"idle",animating:!1,paused:!1,animLast:0,rafId:0,e:1,showVel:!0,timeScale:1,viewLocked:!1,pannedOnce:!1,drag:null,panning:null,trail:[[],[]],view:{sc:100,ox:0,oy:0},viewTarget:{sc:100,ox:0,oy:0},collision:{active:!1,phase:"done",curComp:0,curDelta:0},balls:[{x:-r,v:3,m:1,r:e,perm:0,color:"#4dabf7",tag:"1"},{x:r,v:-3,m:1,r:e,perm:0,color:"#e599f7",tag:"2"}]},v=el("cv"),u=v.getContext("2d"),m=800,p=600,f=1;function P(e,t){var a=c.view;return[a.ox+e*a.sc,a.oy-t*a.sc]}function screenToWorldX(e){return(e-c.view.ox)/c.view.sc}function resizeCanvas(){var e=v.parentNode.getBoundingClientRect();m=Math.max(1,e.width),p=Math.max(1,e.height),f=Math.min(window.devicePixelRatio||1,2.5),v.width=Math.round(m*f),v.height=Math.round(p*f),u.setTransform(f,0,0,f,0,0),c.viewLocked||computeViewTarget(!0),render()}function computeViewTarget(e){var r=c.viewTarget,i=c.balls[0],n=c.balls[1],o=Math.min(i.x-i.r,n.x-n.r),l=Math.max(i.x+i.r,n.x+n.r),s=l-o,d=Math.max(s+.9,a),v=Math.min(m/d,p/3),u=p*.26/.36;u>20&&v>u&&(v=u),(!isFinite(v)||v<=0)&&(v=100);var f=(o+l)*.5;r.sc=v,r.ox=m*.5-f*v,r.oy=p*.72- -t*v,e&&(c.view.sc=r.sc,c.view.ox=r.ox,c.view.oy=r.oy)}function viewDiff(){var e=c.view,t=c.viewTarget;return Math.abs(e.sc-t.sc)+Math.abs(e.ox-t.ox)+Math.abs(e.oy-t.oy)}function lerpView(e){var t=c.view,a=c.viewTarget;t.sc+=(a.sc-t.sc)*e,t.ox+=(a.ox-t.ox)*e,t.oy+=(a.oy-t.oy)*e}function snapView(){c.view.sc=c.viewTarget.sc,c.view.ox=c.viewTarget.ox,c.view.oy=c.viewTarget.oy}function stepPhysics(e){if(c.collision.active)return stepCollision(e),void 0;var t=c.balls[0],a=c.balls[1],r=t.x,n=a.x;t.x+=t.v*e,a.x+=a.v*e;var o=t.r-t.perm,l=a.r-a.perm,s=o+l,d=n-r-s,v=a.x-t.x-s,u=t.v-a.v;if(d>=-1e-6&&v<0&&u>8e-4){var m=d/(d-v);m=clamp(m,0,1),t.x=r+t.v*e*m,a.x=n+a.v*e*m,beginCollision()}(Math.abs(t.x)>i||Math.abs(a.x)>i)&&(c.animating=!1,c.paused=!1,c.mode="idle",updatePauseBtn())}function beginCollision(){var e=c.balls[0],t=c.balls[1],a=c.e,r=e.r-e.perm,i=t.r-t.perm,l=e.v,s=t.v,d=e.m,v=t.m,u=d+v,m=d*v/u,p=l-s;if(p<8e-4)return;var f=(d*l+v*s)/u,h=(d*l+v*s+v*a*(s-l))/u,g=(d*l+v*s+d*a*(l-s))/u,x=t.x-e.x,w=r+i;x>w+1e-4&&(x=w),x<.1&&(x=.1);var b=p*Math.sqrt(m/n);b=Math.max(b,.04),b=Math.min(b,Math.min(r,i)*.8);var y=2*b/p;y=clamp(y,.06,.22);var M=p*y/2,C=Math.min(r,i)*.8;M>C&&(M=C,y=2*M/p,y<.04&&(y=.04),M=p*y/2);var T=M*(1-a),S=Math.max(0,e.r*o-e.perm),L=Math.max(0,t.r*o-t.perm),k=T*(v/u),F=T*(d/u);k>S&&(k=S),F>L&&(F=L),T=k+F,c.collision={active:!0,phase:"compress",t:0,T:y,maxComp:M,dStart:x,dMin:x-M,dEnd:x-T,permAdd1:k,permAdd2:F,u1:l,u2:s,vcm:f,vp1:h,vp2:g,x1_0:e.x,x2_0:t.x,curComp:0,curDelta:0},c.mode="contact",c.animating=!0}function computeCollisionState(e,t,a){var r=e.T,i=Math.min(e.t,r),n,o,l,s;if(e.phase==="compress"){var d=(1-Math.cos(Math.PI*(i/r)))*.5;l=e.u1+(e.vcm-e.u1)*d,s=e.u2+(e.vcm-e.u2)*d;var c=i/2-r/(2*Math.PI)*Math.sin(Math.PI*i/r);n=e.x1_0+e.u1*i+(e.vcm-e.u1)*c,o=e.x2_0+e.u2*i+(e.vcm-e.u2)*c}else{var v=(1-Math.cos(Math.PI*(i/r)))*.5;l=e.vcm+(e.vp1-e.vcm)*v,s=e.vcm+(e.vp2-e.vcm)*v;var u=r/2,m=e.x1_0+e.u1*r+(e.vcm-e.u1)*u,p=e.x2_0+e.u2*r+(e.vcm-e.u2)*u,f=i/2-r/(2*Math.PI)*Math.sin(Math.PI*i/r);n=m+e.vcm*i+(e.vp1-e.vcm)*f,o=p+e.vcm*i+(e.vp2-e.vcm)*f}t.x=n,a.x=o,t.v=l,a.v=s;var h=e.dStart-(o-n);h<0&&(h=0),e.curComp=h,e.curDelta=h}function stepCollision(e){var t=c.collision,a=c.balls[0],r=c.balls[1],i=e,n=0;while(i>1e-9&&t.active&&n++<8){var o=t.T,l=o-t.t;l<1e-9&&(l=1e-9);var s=Math.min(i,l);if(t.t+=s,i-=s,computeCollisionState(t,a,r),t.t>=o-1e-9){if(t.phase!=="compress")return finishCollision(),void 0;if(t.dEnd-t.dMin<.002)return finishCollision(),void 0;t.phase="recover",t.t=0}}}function finishCollision(){var e=c.collision,t=c.balls[0],a=c.balls[1];e.t=e.T,computeCollisionState(e,t,a),t.perm=clamp(t.perm+e.permAdd1,0,t.r*o),a.perm=clamp(a.perm+e.permAdd2,0,a.r*o),t.v=e.vp1,a.v=e.vp2;var r=t.r-t.perm+(a.r-a.perm),i=a.x-t.x;if(Math.abs(i-r)>.01){var n=t.m+a.m,l=(t.m*t.x+a.m*a.x)/n;t.x=l-r*(a.m/n),a.x=l+r*(t.m/n)}c.collision={active:!1,phase:"done",curComp:0,curDelta:0},c.mode="moving"}function drawBackground(){var e=m,t=p;if(window.__gwSimBackground)return u.clearRect(0,0,e,t),void 0;var a=u.createRadialGradient(e*.5,t*.42,Math.min(e,t)*.04,e*.5,t*.42,Math.max(e,t)*.85);a.addColorStop(0,"#151f33"),a.addColorStop(1,"#070b12"),u.fillStyle=a,u.fillRect(0,0,e,t)}function drawGround(){var e=m,a=P(0,t)[1],r=c.view,i=r.sc;u.save();var n=p-a;if(n>1){var o=u.createLinearGradient(0,a,0,a+n);o.addColorStop(0,"rgba(8,13,22,0)"),o.addColorStop(.25,"rgba(8,13,22,.42)"),o.addColorStop(1,"rgba(8,13,22,.88)"),u.fillStyle=o,u.fillRect(0,a,e,n)}u.strokeStyle="#31496b",u.lineWidth=1.6,u.beginPath(),u.moveTo(0,a+.5),u.lineTo(e,a+.5),u.stroke();var l=.15,s=.1,d=l*i;if(d<9){var v=Math.ceil(9/d);l*=v,s*=v,d=l*i}var f=s*i,h=(0-r.ox)/i,g=(e-r.ox)/i,x=Math.floor(h/l)*l;u.strokeStyle="rgba(50,73,105,0.95)",u.lineWidth=1,u.beginPath();for(var w=x-l;w*i+r.ox<e+d;w+=l){var b=r.ox+w*i;u.moveTo(b,a),u.lineTo(b-f,a+f)}u.stroke();var y=.5;i<30?y=2:i<60&&(y=1);var M=.05,C=.1,T=.05,S=.17,L=a+M*i;u.strokeStyle="rgba(64,94,138,.95)",u.lineWidth=1,u.beginPath(),u.moveTo(0,L+.5),u.lineTo(e,L+.5),u.stroke();for(var k=Math.ceil(h/y)*y,F=C*i,I=T*i,A=k;A<=g+1e-6;A+=y){var B=r.ox+A*i,V=Math.abs(A-Math.round(A))<1e-6;V?(u.strokeStyle="rgba(126,196,255,.96)",u.lineWidth=1.9,u.beginPath(),u.moveTo(B,L),u.lineTo(B,L+F),u.stroke()):(u.strokeStyle="rgba(124,160,208,.66)",u.lineWidth=1.1,u.beginPath(),u.moveTo(B,L),u.lineTo(B,L+I),u.stroke())}var R=clamp(i*.11,10,18);u.fillStyle="#bcd6f4",u.font="600 "+R.toFixed(1)+'px system-ui,-apple-system,"PingFang SC",sans-serif',u.textAlign="center",u.textBaseline="top";for(var D=L+S*i,E=k;E<=g+1e-6;E+=y)if(Math.abs(E-Math.round(E))<1e-6){var W=r.ox+E*i;u.fillText(Math.round(E)+"",W,D)}u.textAlign="right",u.fillStyle="rgba(168,200,238,.98)",u.font="600 "+(R*.95).toFixed(1)+'px system-ui,-apple-system,"PingFang SC",sans-serif',u.fillText("x / m",e-12,D),u.restore()}function drawTrails(){for(var e=0;e<2;e++){var t=c.trail[e];if(t.length<2)continue;var a=c.balls[e];u.save(),u.setLineDash([6,5]),u.lineWidth=1.6,u.strokeStyle=a.color,u.globalAlpha=.42;var r=P(t[0].x,0);u.beginPath(),u.moveTo(r[0],r[1]);for(var i=1;i<t.length;i++){var n=P(t[i].x,0);u.lineTo(n[0],n[1])}u.stroke(),u.restore()}}function drawContactFlash(){var e=c.balls[0],t=c.balls[1],a=0;if(c.collision.active)a=c.collision.curComp||0;else{var r=e.r-e.perm,i=t.r-t.perm,n=t.x-e.x-(r+i);Math.abs(n)<.04&&(e.perm>.02||t.perm>.02)&&(a=Math.min(e.perm,t.perm)*.75)}if(a<.008)return;var o=(e.x+t.x)*.5,l=P(o,0),s=Math.max(10,a*3*c.view.sc),d=Math.min(.6,a*2),v=u.createRadialGradient(l[0],l[1],0,l[0],l[1],s);v.addColorStop(0,"rgba(126,196,255,"+d+")"),v.addColorStop(1,"rgba(126,196,255,0)"),u.save(),u.fillStyle=v,u.beginPath(),u.arc(l[0],l[1],s,0,Math.PI*2),u.fill(),u.restore()}function drawBall(e,t){var a=c.balls[0],r=c.balls[1],i=a.m+r.m||1,n=e.perm,o=0;if(c.collision.active){var l=c.collision.curComp||0;o=t===0?l*(r.m/i):l*(a.m/i)}var v=n+o,m=e.r*.95;v>m&&(v=m),v<0&&(v=0);var p=c.view.sc,f=e.r,h=f-v*s,g=f+v*d;h<f*.15&&(h=f*.15);var x=h*p,w=g*p;x<1&&(x=1),w<1&&(w=1);var b=t===0?1:-1,y=e.x-b*v*.5,M=P(y,0),C=M[0],T=M[1],S=w-f*p;T-=S,u.save(),u.beginPath(),u.ellipse(C,T,x,w,0,0,Math.PI*2);var L=u.createRadialGradient(C-x*.34,T-w*.4,Math.max(1,Math.min(x,w)*.06),C,T,Math.max(x,w)*1.1);L.addColorStop(0,mixColor(e.color,[255,255,255],.62)),L.addColorStop(.42,mixColor(e.color,[255,255,255],.1)),L.addColorStop(1,mixColor(e.color,[0,0,0],.55)),u.fillStyle=L,u.fill(),u.lineWidth=1.6,u.strokeStyle=mixColor(e.color,[255,255,255],.42),u.globalAlpha=.85,u.stroke(),u.globalAlpha=1,u.restore(),u.save(),u.font='11px system-ui,-apple-system,"PingFang SC",sans-serif',u.fillStyle="rgba(160,186,218,.85)",u.textAlign="center",u.textBaseline="bottom",u.fillText("m"+(e.tag==="1"?"₁":"₂")+" = "+e.m.toFixed(1)+" kg",C,T-w-8),u.restore()}function drawBalls(){drawBall(c.balls[0],0),drawBall(c.balls[1],1)}function arrow(e,t,a,r,i,n,o){var l=P(e,t),s=P(a,r),d=l[0],c=l[1],v=s[0],m=s[1],p=v-d,f=m-c,h=Math.sqrt(p*p+f*f);if(h<4)return;var g=p/h,x=f/h,w=Math.min(11,h*.4);u.save(),u.strokeStyle=i,u.fillStyle=i,u.lineWidth=2,u.lineCap="round",o&&u.setLineDash([6,5]),u.beginPath(),u.moveTo(d,c),u.lineTo(v-g*w*.72,m-x*w*.72),u.stroke(),u.setLineDash([]),u.beginPath(),u.moveTo(v,m),u.lineTo(v-g*w+x*w*.42,m-x*w-g*w*.42),u.lineTo(v-g*w-x*w*.42,m-x*w+g*w*.42),u.closePath(),u.fill(),n&&(u.font='italic 13px "Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif',u.fillStyle=i,u.textAlign="center",u.textBaseline="bottom",u.fillText(n,(d+v)*.5,Math.min(c,m)-7)),u.restore()}function drawVelArrows(){if(!c.showVel)return;var e=c.balls[0],t=c.balls[1],a=e.r-e.perm,r=t.r-t.perm;if(Math.abs(e.v)>.06){var i=Math.max(.16,Math.abs(e.v)*.34),n=sign(e.v),o=n>0?e.x+a:e.x-a;arrow(o,0,o+n*i,0,e.color,"v₁",!1)}if(Math.abs(t.v)>.06){var l=Math.max(.16,Math.abs(t.v)*.34),s=sign(t.v),d=s>0?t.x+r:t.x-r;arrow(d,0,d+s*l,0,t.color,"v₂",!1)}}function drawReferenceLabel(){u.save(),u.font='11px system-ui,-apple-system,"PingFang SC",sans-serif',u.fillStyle="rgba(110,140,180,.7)",u.textAlign="left",u.textBaseline="top",u.fillText("参考系：地面（惯性系）",14,12),u.restore()}function drawPausedBadge(){if(!c.animating||!c.paused)return;var e=m,t="已暂停";u.save(),u.font='600 11px system-ui,-apple-system,"PingFang SC",sans-serif';var a=u.measureText(t).width,r=10,i=a+r*2+14,n=22,o=e-14-i,l=12;u.fillStyle="rgba(18,32,58,.92)",u.strokeStyle="rgba(77,171,247,.55)",u.lineWidth=1;var s=6;u.beginPath(),u.moveTo(o+s,l),u.lineTo(o+i-s,l),u.quadraticCurveTo(o+i,l,o+i,l+s),u.lineTo(o+i,l+n-s),u.quadraticCurveTo(o+i,l+n,o+i-s,l+n),u.lineTo(o+s,l+n),u.quadraticCurveTo(o,l+n,o,l+n-s),u.lineTo(o,l+s),u.quadraticCurveTo(o,l,o+s,l),u.closePath(),u.fill(),u.stroke(),u.fillStyle="#7ec4ff",u.fillRect(o+10,l+6,3,10),u.fillRect(o+15,l+6,3,10),u.fillStyle="#cfe4ff",u.textAlign="left",u.textBaseline="middle",u.fillText(t,o+24,l+n/2+.5),u.restore()}function render(){u.setTransform(f,0,0,f,0,0),u.clearRect(0,0,m,p),drawBackground(),drawGround(),drawTrails(),drawContactFlash(),drawBalls(),drawVelArrows(),drawReferenceLabel(),drawPausedBadge()}function pushTrail(){var e=c.balls[0],t=c.balls[1],a=c.trail[0],r=c.trail[1];(!a.length||Math.abs(a[a.length-1].x-e.x)>.02)&&a.push({x:e.x}),(!r.length||Math.abs(r[r.length-1].x-t.x)>.02)&&r.push({x:t.x}),a.length>800&&a.shift(),r.length>800&&r.shift()}function tick(e){c.rafId=0;var t=c.animLast?Math.min((e-c.animLast)/1e3,.04):.016;if(c.animLast=e,(!isFinite(t)||t<=0)&&(t=.016),c.animating&&!c.paused){for(var a=t*c.timeScale,r=Math.max(1,Math.min(8,Math.ceil(a/l))),i=a/r,n=0;n<r;n++){if(!c.animating)break;stepPhysics(i)}pushTrail(),updateReadout()}c.viewLocked||(computeViewTarget(!1),viewDiff()>.4?lerpView(.18):snapView()),render(),(c.animating||!c.viewLocked&&viewDiff()>.4)&&(c.rafId=requestAnimationFrame(tick))}function startAnim(){c.animLast=0,c.rafId||(c.rafId=requestAnimationFrame(tick)),updatePauseBtn()}function stopAnim(){c.animating=!1,c.rafId&&(cancelAnimationFrame(c.rafId),c.rafId=0),c.animLast=0,updatePauseBtn()}function updatePauseBtn(){var e=el("pause");if(!e)return;if(!c.animating)return e.textContent="暂 停",e.disabled=!0,e.classList.remove("active"),void 0;e.disabled=!1,c.paused?(e.textContent="继 续",e.classList.add("active")):(e.textContent="暂 停",e.classList.remove("active"))}function togglePause(){if(!c.animating)return;c.paused?(c.paused=!1,c.animLast=0,updatePauseBtn(),startAnim()):(c.paused=!0,c.rafId&&(cancelAnimationFrame(c.rafId),c.rafId=0),c.animLast=0,c.viewLocked||(computeViewTarget(!1),snapView()),updatePauseBtn(),render())}function syncParams(){c.balls[0].m=parseFloat(el("m1").value),c.balls[1].m=parseFloat(el("m2").value),c.e=parseFloat(el("e").value),c.showVel=el("showVel").checked}function resetBalls(){syncParams();var e=c.balls[0],t=c.balls[1];e.x=-r,t.x=r,e.v=parseFloat(el("v1").value),t.v=parseFloat(el("v2").value),e.perm=0,t.perm=0,c.collision={active:!1,phase:"done",curComp:0,curDelta:0},c.mode="idle",c.trail[0]=[],c.trail[1]=[],c.viewLocked=!1}function updateReadout(){var e=c.balls[0],t=c.balls[1],a=el("rState"),r,i;c.animating&&c.paused?(r="已暂停",i="warn"):c.mode==="contact"&&c.collision.active?(r=c.collision.phase==="compress"?"压缩形变":"弹性恢复",i="flying"):c.animating?Math.abs(e.v-t.v)<.02&&(e.perm>.01||t.perm>.01)?(r="黏着运动",i="flying"):(r="运动",i="moving"):(r="待发射",i="static"),a.textContent=r,a.className=i;var n=c.e,o=el("rType");n>=.99?(o.textContent="弹性",o.className="static"):n<=.01?(o.textContent="完全非弹性",o.className="flying"):(o.textContent="非弹性",o.className="moving"),el("rV1").textContent=e.v.toFixed(2)+" m/s",el("rV2").textContent=t.v.toFixed(2)+" m/s";var l=e.m,s=t.m,d=parseFloat(el("v1").value),v=parseFloat(el("v2").value),u=l+s,m=((l-n*s)*d+(1+n)*s*v)/u,p=((s-n*l)*v+(1+n)*l*d)/u;el("rV1p").textContent=m.toFixed(2)+" m/s",el("rV2p").textContent=p.toFixed(2)+" m/s";var f=l*s/u,h=.5*(1-n*n)*f*(d-v)*(d-v);h<0&&(h=0),el("rDE").textContent=h.toFixed(2)+" J"}window.addEventListener("gw-sim-background",render);var h=0;function showHint(e){var t=el("hint");t.textContent=e,t.classList.add("show"),h&&clearTimeout(h),h=setTimeout(function(){t.classList.remove("show"),h=0},2300)}var g={};function bindSlider(e,t){var a=el(e),r=el(e+"Val");function refresh(){r.textContent=t(parseFloat(a.value))}g[e]=refresh,a.addEventListener("input",function(){stopAnim(),c.paused=!1,refresh(),resetBalls(),computeViewTarget(!0),updateReadout(),render()}),refresh()}function refreshAllLabels(){for(var e in g)g.hasOwnProperty(e)&&g[e]()}function bindSpeedSeg(){var e=el("speedSeg"),t=e.querySelectorAll("button"),a=el("speedVal");function apply(e,r){c.timeScale=e,a.textContent=String(e)+"×";for(var i=0;i<t.length;i++)t[i].classList.remove("on");r&&r.classList.add("on")}for(var r=0;r<t.length;r++)(function(e){e.addEventListener("click",function(){apply(parseFloat(e.getAttribute("data-speed")),e)})})(t[r]);apply(1,t[t.length-1])}function hitTest(e,t){for(var a=c.view,r=0;r<c.balls.length;r++){var i=c.balls[r],n=P(i.x,0),o=e-n[0],l=t-n[1],s=i.r*a.sc+10;if(o*o+l*l<=s*s)return r}return-1}function clampBalls(){var e=c.balls[0],t=c.balls[1],a=e.r-e.perm,r=t.r-t.perm,i=a+r+.02;c.drag&&(c.drag.idx===0?e.x>t.x-i&&(e.x=t.x-i):t.x<e.x+i&&(t.x=e.x+i))}function resetAll(){stopAnim(),syncParams(),c.paused=!1,c.drag=null,c.panning=null,v.style.cursor="grab";var e=c.balls[0],t=c.balls[1];e.x=-r,t.x=r,e.v=0,t.v=0,e.perm=0,t.perm=0,c.collision={active:!1,phase:"done",curComp:0,curDelta:0},c.mode="idle",c.trail[0]=[],c.trail[1]=[],c.viewLocked=!1,computeViewTarget(!0),updateReadout(),updatePauseBtn(),render()}function bindCanvas(){function endDrag(e){var t=!1;if(c.drag&&e.pointerId===c.drag.pointerId){try{v.releasePointerCapture(e.pointerId)}catch(a){}c.drag=null,computeViewTarget(!0),render(),t=!0}if(c.panning&&e.pointerId===c.panning.pointerId){try{v.releasePointerCapture(e.pointerId)}catch(a){}c.panning=null,t=!0}t&&(v.style.cursor="grab")}v.addEventListener("pointerdown",function(e){var t=v.getBoundingClientRect(),a=e.clientX-t.left,r=e.clientY-t.top,i=hitTest(a,r);if(i>=0){stopAnim(),c.paused=!1;var n=c.balls[i],o=screenToWorldX(a);c.drag={idx:i,pointerId:e.pointerId,offset:n.x-o},c.panning=null,c.viewLocked=!1,n.v=0,c.mode="idle",c.collision={active:!1,phase:"done",curComp:0,curDelta:0},v.style.cursor="grabbing";try{v.setPointerCapture(e.pointerId)}catch(l){}updateReadout(),render(),e.preventDefault()}else{c.drag=null,c.panning={pointerId:e.pointerId,sx:a,sy:r,ox0:c.view.ox,oy0:c.view.oy},c.viewLocked=!0,c.viewTarget.ox=c.view.ox,c.viewTarget.oy=c.view.oy,c.viewTarget.sc=c.view.sc,v.style.cursor="grabbing";try{v.setPointerCapture(e.pointerId)}catch(l){}c.pannedOnce||(c.pannedOnce=!0,showHint("自由视角：拖动空白处平移画面，拖动小球可改变位置；点击「释放」恢复自动跟随，或点「复位」回到初始状态。")),e.preventDefault()}}),v.addEventListener("pointermove",function(e){var t=v.getBoundingClientRect(),a=e.clientX-t.left,r=e.clientY-t.top;if(c.drag&&e.pointerId===c.drag.pointerId){var i=screenToWorldX(a),n=c.balls[c.drag.idx];return n.x=i+c.drag.offset,n.v=0,clampBalls(),computeViewTarget(!0),updateReadout(),render(),e.preventDefault(),void 0}if(c.panning&&e.pointerId===c.panning.pointerId)return c.view.ox=c.panning.ox0+(a-c.panning.sx),c.view.oy=c.panning.oy0+(r-c.panning.sy),c.viewTarget.ox=c.view.ox,c.viewTarget.oy=c.view.oy,c.viewTarget.sc=c.view.sc,render(),e.preventDefault(),void 0;if(e.pointerType!=="touch"){var o=hitTest(a,r);v.style.cursor=o>=0?"pointer":"grab"}}),v.addEventListener("pointerup",endDrag),v.addEventListener("pointercancel",endDrag),v.addEventListener("pointerleave",function(){c.drag||c.panning||(v.style.cursor="grab")})}function init(){if(bindSlider("m1",function(e){return e.toFixed(1)+" kg"}),bindSlider("m2",function(e){return e.toFixed(1)+" kg"}),bindSlider("v1",function(e){return e.toFixed(1)+" m/s"}),bindSlider("v2",function(e){return e.toFixed(1)+" m/s"}),bindSlider("e",function(e){return e.toFixed(2)}),bindSpeedSeg(),el("showVel").addEventListener("change",function(){c.showVel=el("showVel").checked,render()}),el("release").addEventListener("click",function(){stopAnim(),c.paused=!1,syncParams(),c.viewLocked=!1,c.panning=null;var e=c.balls[0],t=c.balls[1];e.v=parseFloat(el("v1").value),t.v=parseFloat(el("v2").value);var a=e.r-e.perm,r=t.r-t.perm;t.x-e.x<a+r&&(t.x=e.x+a+r+.02),c.trail[0]=[],c.trail[1]=[],c.collision={active:!1,phase:"done",curComp:0,curDelta:0},c.mode="moving",c.animating=!0,computeViewTarget(!0),updateReadout(),startAnim(),Math.abs(e.v)<.05&&Math.abs(t.v)<.05?showHint("两球初速为零，请先调整速度再释放。"):c.e>=.99?showHint("完全弹性碰撞：接触时两球被压扁，形变完全弹性恢复，碰后速度按动量与能量守恒重新分配。"):c.e<=.01?showHint("完全非弹性碰撞：接触形变完全不可恢复，两球被永久压扁并黏在一起，以共同速度运动。"):showHint("非弹性碰撞：恢复系数 e 介于 0 与 1 之间，形变部分转为永久，部分弹性恢复，动能部分损失。")}),el("pause").addEventListener("click",function(){if(!c.animating)return;togglePause()}),el("reset").addEventListener("click",function(){resetAll(),showHint("已复位：两球回到初始位置（形变与轨迹已清除），右侧参数保持不变。")}),bindCanvas(),resetBalls(),resizeCanvas(),typeof ResizeObserver!=="undefined"){var e=0,t=new ResizeObserver(function(){e||(e=requestAnimationFrame(function(){e=0,resizeCanvas()}))});t.observe(v.parentNode)}else window.addEventListener("resize",resizeCanvas);updateReadout(),updatePauseBtn(),render()}init()})();</script>
+<script src="panel-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+.fe-emphasis input[type="color"] {
+  inline-size: 32px;
+  min-block-size: 28px;
+  padding: 2px;
+}
+
+.formula .gw-formula-cover-slot,
+.fx-prev .gw-formula-cover-slot {
+  display: inline-block;
+}
+
+.gw-formula-covered {
+  border-radius: .15em;
+  background-color: currentColor;
+  user-select: none;
+}
+
+.gw-formula-covered > * {
+  visibility: hidden;
+}
+
+.formula:has(> .gw-formula-reveal) {
+  position: relative;
+}
+
+.formula .gw-formula-reveal {
+  position: absolute;
+  display: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: .15em;
+  cursor: pointer;
+}
+
+body[data-tool="hand"] .formula > .gw-formula-reveal,
+body[data-tool="select"] .formula > .gw-formula-reveal {
+  display: block;
+}
+
+.formula .gw-formula-reveal:hover {
+  background: rgb(127 127 127 / 28%);
+}
+
+.formula .gw-formula-reveal:focus-visible {
+  outline: 2px solid var(--accent, #0f9d8a);
+  outline-offset: 2px;
+}

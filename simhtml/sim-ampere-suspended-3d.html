@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>悬挂通电导线 · 安培力平衡</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="sim-unified.css">
+<link rel="stylesheet" href="sim-3d-unified.css">
+<style>
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+  background: var(--u-bg); color: var(--u-text); font: 14px var(--u-sans) }
+#ampere-layout { flex: 1; min-height: 0; display: flex }
+#stage { flex: 1; min-width: 0; min-height: 0; display: grid;
+  grid-template-rows: minmax(0,1fr) minmax(96px,28%); background: var(--u-stage) }
+#stage:fullscreen { width: 100%; height: 100%; }
+#main-view { position: relative }
+#apparatus { position: absolute; inset: 0; height: 100%; pointer-events: none }
+#main-view, #views figure { display: flex; flex-direction: column; margin: 0; min-height: 0 }
+#views { min-height: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+#views:has(#force-view:not([hidden])) { grid-template-columns: repeat(4,minmax(0,1fr)) }
+#views figure { border: 1px solid var(--u-border); min-width: 0 }
+#views figcaption { padding: 4px; text-align: center; color: var(--u-muted); font-size: 12px }
+canvas { width: 100%; height: 0; flex: 1 1 0; min-height: 0; display: block; touch-action: none }
+#scene { position: relative; cursor: grab }
+#scene:active { cursor: grabbing }
+#panel { flex: 0 0 var(--u-panel-w); width: var(--u-panel-w); overflow: auto;
+  padding: 10px; background: var(--u-panel); border-left: 1px solid var(--u-border) }
+#panel { display: flex; flex-direction: column; gap: 9px }
+#panel[hidden] { display: none }
+.u-group { flex: none; gap: 7px }
+.u-group p, #readout { margin: 0; font-size: 13px; line-height: 1.55 }
+.u-group p { color: var(--u-muted) }
+#readout:empty { display: none }
+#questionControls, #minimumControls { display: grid; gap: 7px }
+.u-group label { display: grid; grid-template-columns: 1fr auto; align-items: center }
+.u-group label input[type=range], .u-group label span { grid-column: 1 / -1 }
+.u-group input[type=checkbox] { accent-color: var(--u-accent) }
+select { padding: 7px; color: var(--u-text); background: var(--u-ctrl);
+  border: 1px solid var(--u-border); border-radius: 5px; font: inherit }
+.buttons { display: flex; flex-wrap: wrap; gap: 5px }
+.buttons button { flex: 1 1 auto; padding-inline: 4px }
+#views-menu, #modes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) }
+.u-group button:focus-visible, .u-group input:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px }
+@media (pointer: coarse) {
+  #panel button, #panel select, #panel label span { min-height: 44px }
+  #panel label span { display: flex; align-items: center; gap: 5px }
+  #panel input[type=range] { height: 44px }
+}
+output { color: var(--u-accent); font-variant-numeric: tabular-nums }
+#trace { height: 90px; flex: none }
+#stage[data-focus]:not([data-focus="all"]) { grid-template-rows: minmax(0,1fr) }
+#stage[data-focus="scene"] #views,
+#stage[data-focus]:not([data-focus="all"]):not([data-focus="scene"]) #main-view { display: none }
+#stage[data-focus]:not([data-focus="all"]) #views { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) }
+#stage[data-focus="end"] figure:not(:has(#end)),
+#stage[data-focus="side"] figure:not(:has(#side)),
+#stage[data-focus="top"] figure:not(:has(#top)),
+#stage[data-focus="triangle"] figure:not(:has(#triangle)) { display: none }
+.gw-fixed-projection #bar, .gw-fixed-projection #panel, .gw-fixed-projection #views { display: none !important }
+.gw-fixed-projection #stage { grid-template-rows: 1fr }
+@media (max-width: 620px) {
+  #ampere-layout { flex-direction: column }
+  #stage { grid-template-rows: minmax(0,1fr) minmax(96px,46%) }
+  #stage:has(#force-view:not([hidden])):not([data-focus]),
+  #stage[data-focus="all"]:has(#force-view:not([hidden])) {
+    grid-template-rows: minmax(0,1fr) minmax(124px,58%);
+  }
+  #views:has(#force-view:not([hidden])) { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)) }
+  #panel { flex: 0 0 auto; max-height: 43vh; width: 100%; border-left: 0; border-top: 1px solid var(--u-border) }
+}
+</style>
+<link rel="stylesheet" href="apparatus-figure-scene.css">
+</head>
+<body>
+<header id="bar" class="u-bar"><b>悬挂通电导线</b><span>安培力平衡 · 图 1–4</span><button id="panel-toggle" aria-expanded="true">收起参数</button></header>
+<main id="ampere-layout">
+  <section id="stage" class="gw-stage-brand-anchor" data-focus="scene" aria-label="空间装置与三视图">
+    <span class="gw-stage-brand" aria-hidden="true">数理无限画布</span>
+    <div id="main-view"><canvas id="scene" aria-label="3D 装置，拖动旋转，滚轮缩放" tabindex="0"></canvas></div>
+    <div id="views">
+      <figure><figcaption>从 +x 侧看 · yz 端视图</figcaption><canvas id="end" aria-label="端视图"></canvas></figure>
+      <figure><figcaption>从 +y 侧看 · xz 侧视图</figcaption><canvas id="side" aria-label="侧视图"></canvas></figure>
+      <figure><figcaption>从 +z 侧看 · xy 俯视图</figcaption><canvas id="top" aria-label="俯视图"></canvas></figure>
+      <figure id="force-view" hidden><figcaption>受力三角形 · 各力同比例</figcaption><canvas id="triangle" aria-label="动态力三角形"></canvas></figure>
+    </div>
+  </section>
+  <aside id="panel" class="u-panel" data-u-panel>
+    <section class="u-group">
+      <h2 class="u-group-t">观察视图</h2>
+      <div class="buttons" id="views-menu" role="group" aria-label="观察视图">
+        <button type="button" data-view="scene">空间 3D</button><button type="button" data-view="end">端视图</button><button type="button" data-view="all">多图对照</button>
+        <button type="button" data-view="side">侧视图</button><button type="button" data-view="top">俯视图</button><button type="button" data-view="triangle">力三角形</button>
+      </div>
+      <div class="buttons"><button id="resetView">恢复 3D 视角</button><button id="fullscreen">舞台全屏</button></div>
+    </section>
+    <section class="u-group">
+      <h2 class="u-group-t">讲解步骤</h2><div class="buttons" id="modes" role="group" aria-label="实验模式">
+        <button data-mode="question">题设判断</button><button data-mode="minimum">磁场极值</button><button data-mode="motion">动态平衡</button>
+      </div>
+    </section>
+    <section class="u-group" id="staticControls">
+      <label for="angle">目标偏角 θ <output id="angleValue"></output><input id="angle" type="range" min="5" max="65" value="30"></label>
+      <div id="questionControls">
+        <label>磁场方向<select id="direction"><option value="z">竖直向上 (+z)</option><option value="y">水平向右 (+y)</option><option value="string">沿悬线向上</option><option value="negativeZ">竖直向下 (−z)</option></select></label>
+        <label for="field">磁场强度 ILB/mg <output id="fieldValue"></output><input id="field" type="range" min="0" max="4" step="any" value=".5"></label>
+        <button id="show" class="primary">揭示受力</button>
+        <div class="buttons"><button id="taut">绷紧平衡</button><button id="balance">零拉力临界</button></div>
+      </div>
+      <div id="minimumControls" hidden>
+        <label for="offset">相对最优方向的转角 <output id="offsetValue"></output><input id="offset" type="range" min="-85" max="85" value="0"></label>
+        <button id="optimal">回到最小值</button>
+      </div>
+    </section>
+    <section class="u-group" id="motionControls" hidden>
+      <label for="drive">目标水平安培力 F/mg <output id="driveValue"></output><input id="drive" type="range" min="0" max="2" step=".01" value=".58"></label>
+      <div class="buttons"><button id="slow">缓慢调场</button><button id="jump">快速变场</button><button id="play">暂停</button><button id="step">单步</button><button id="restart">复位实验</button></div>
+      <label><span><input type="checkbox" id="damping" checked> 阻尼</span></label>
+      <canvas id="trace" aria-label="实际偏角与瞬时平衡角的时间曲线"></canvas>
+      <p>实线：实际偏角　虚线：平衡偏角</p>
+    </section>
+    <section class="u-group">
+      <h2 class="u-group-t">平衡判据</h2><p id="explanation"></p><output id="readout"></output>
+    </section>
+    <section class="u-group">
+      <h2 class="u-group-t">受力标注</h2>
+      <label><span><input type="checkbox" id="split"> 分开显示两根拉力</span></label>
+      <label><span><input type="checkbox" id="polygon" checked> 多图对照时显示力三角形</span></label>
+      <p>拖动旋转，滚轮或双指缩放。点按箭头可在各视图同步高亮。</p>
+    </section>
+  </aside>
+</main>
+<script src="../core/kit.js"></script>
+<script src="../core/typo.js"></script>
+<script src="../core/ampere-rails.js"></script>
+<script src="three-r128.min.js"></script>
+<script src="teaching-scene-3d.js"></script>
+<script src="../core/physics-engine.js"></script>
+<script src="sim-ampere-suspended-model.js"></script>
+<script src="sim-ampere-suspended-3d.js"></script>
+<script src="sim-3d-unified.js"></script>
+<script src="../courseware/courseware-client.js" defer></script>
+<script src="../courseware/rail-figure-controls.js" defer></script>
+<script src="rail-figure-scene.js" defer></script>
+</body></html>

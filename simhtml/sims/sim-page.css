@@ -1,0 +1,191 @@
+/* 物理仿真页 · 深/浅统一皮肤（继承 ../sim-unified.css 唯一真源）
+ * 复用 kit.css 的控件骨架，统一 290px 右栏、青色滑块与四区卡片风格，自动联动 html.gw-sim-light。
+ */
+@import url('../sim-unified.css');
+
+:root {
+  --ink: var(--u-text);
+  --ink-2: var(--u-muted);
+  --line: var(--u-border);
+  --panel: var(--u-panel);
+  --panel-2: var(--u-card);
+  --accent: var(--u-accent);
+  --accent-2: #e4572e;
+  --kai: var(--u-kai);
+  --font: var(--u-font);
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1220;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { display: flex; flex-direction: column; }
+
+#bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 12px 5px 14px;
+  background: #000 !important;
+  border-bottom: 1px solid #3f5575 !important;
+  box-sizing: border-box;
+}
+#bar #panel-toggle {
+  margin-left: auto;
+  flex: none;
+  min-width: 82px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1.5px solid #4a5f80;
+  background: #111;
+  color: #fff;
+  font: 600 13px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#bar #panel-toggle:hover { border-color: #2ee6c5; }
+body.panel-hidden #bar #panel-toggle { background: #0f9d8a; border-color: #2ee6c5; color: #fff; }
+body.panel-hidden .gw-sim-panel { display: none !important; }
+/* 顶栏 #bar 已有统一 #panel-toggle，隐藏画布内悬浮重复收起按钮 */
+.gw-sim-stage > .gw-sim-toggle,
+.gw-sim-toggle { display: none !important; }
+#bar b {
+  font-size: 15px;
+  font-weight: 600;
+  color: #dbeafe;
+  letter-spacing: .5px;
+  font-family: var(--kai);
+}
+#bar span { font-size: 12px; color: #7f93ad; font-family: var(--kai); }
+
+#host { flex: 1 1 auto; min-height: 0; display: flex; }
+
+/* ---- 仿真骨架（覆盖 kit.css 的浅色默认值） ---- */
+.gw-sim {
+  background: #0d1526;
+  color: #dbe7f7;
+  font-family: var(--font);
+}
+.gw-sim-stage { background: #0d1526; }
+.gw-sim-panel {
+  width: 258px;
+  background: #0f172a;
+  border-left: 1px solid #1e2b45;
+  color: #cfe0f5;
+  scrollbar-width: thin;
+}
+.gw-sim-panel::-webkit-scrollbar-thumb { background: #2a3a55; }
+
+.gw-group {
+  background: #12203a;
+  border: 1px solid #21304a;
+  border-radius: 12px;
+  padding: 11px;
+}
+.gw-group-t {
+  color: #8fb4d8;
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: .6px;
+  font-family: var(--kai);
+}
+
+.gw-btn {
+  background: #17263f;
+  border: 1px solid #2a3a55;
+  color: #dbe7f7;
+  border-radius: 9px;
+  font-family: var(--font);
+}
+.gw-btn:hover { border-color: var(--accent); color: #eaf4ff; }
+.gw-btn.primary { background: #1d6ecb; border-color: #2f86e8; color: #fff; }
+
+.gw-seg { background: #16233c; border-radius: 10px; }
+.gw-seg button { color: #9fb0c8; font-family: var(--kai); }
+.gw-seg button.on { background: #1f3352; color: #eaf4ff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+
+.gw-toggle { color: #cfe0f5; font-family: var(--kai); }
+.gw-toggle i { background: #33465f; }
+.gw-toggle input:checked + i { background: #2f86e8; }
+.gw-toggle i::after { background: #eaf4ff; }
+
+.gw-slider { color: #cfe0f5; }
+.gw-sl-top { font-size: 13px; font-family: var(--font); }
+.gw-sl-val { color: var(--accent); font-family: var(--font); font-weight: 600; }
+.gw-slider input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+}
+.gw-slider input[type=range]::-webkit-slider-thumb {
+  background: #0f172a;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+
+.gw-readout { color: #a8bcd6; font-family: var(--font); }
+.gw-readout b { color: #f2f7ff; }
+
+.gw-row > * { min-width: 0; }
+
+/* KaTeX 字体在这里只用于字形，不需要它的排版规则 */
+.katex { font-size: 1em; }
+
+/* 原生 select：默认白底，深色皮肤里必须单独覆盖 */
+.gw-sim-panel select {
+  background: #16233c;
+  color: #e6f1ff;
+  border: 1px solid #2a3a55;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-family: var(--kai);
+  font-size: 13px;
+  min-height: 34px;
+  outline: none;
+}
+.gw-sim-panel select option { background: #16233c; color: #e6f1ff; }
+.gw-sim-panel input[type=text], .gw-sim-panel textarea {
+  background: #16233c; color: #e6f1ff; border: 1px solid #2a3a55; border-radius: 8px;
+}
+/* ===== 2.7.3 统一变量映射（与 sim-unified.css 同源，自动适配深色 / html.gw-sim-light） ===== */
+html, body { background: var(--u-bg) !important; color: var(--u-text) !important; }
+#bar { background: var(--u-bg) !important; border-bottom: 1px solid var(--u-border) !important; }
+#bar b { color: var(--u-text) !important; font-size: 16px !important; }
+#bar span { color: var(--u-muted) !important; font-size: 13px !important; }
+.gw-sim, .gw-sim-stage { background: var(--u-stage) !important; color: var(--u-text) !important; }
+.gw-sim-panel {
+  width: var(--u-panel-w) !important; box-sizing: border-box !important; background: var(--u-panel) !important; color: var(--u-text) !important;
+  border-left: 1.5px solid var(--u-border) !important; font-size: 14px;
+}
+.gw-group { background: var(--u-card) !important; border: 1.5px solid var(--u-border) !important; }
+.gw-group-t { color: var(--u-group-t) !important; font-size: 14px !important; }
+.gw-btn { background: var(--u-ctrl) !important; border: 1.5px solid var(--u-border-hi) !important; color: var(--u-text) !important; }
+.gw-btn.primary { background: var(--u-primary) !important; border-color: var(--u-accent) !important; color: #fff !important; }
+.gw-seg { background: var(--u-ctrl) !important; border: 1px solid var(--u-border) !important; }
+.gw-seg button { color: var(--u-muted) !important; }
+.gw-seg button.on { background: var(--u-primary) !important; color: #fff !important; }
+.gw-toggle, .gw-slider, .gw-readout { color: var(--u-text) !important; }
+.gw-sl-val, .gw-readout b { font-variant-numeric: tabular-nums; color: var(--u-accent) !important; }
+.gw-sim .mv { font-style: italic; font-family: var(--u-math); }
+.gw-sim .unit { font-style: normal; color: var(--u-muted); font-weight: 500; }
+.gw-slider input[type=range]::-webkit-slider-runnable-track {
+  height: 8px !important; background: var(--u-border) !important;
+}
+.gw-slider input[type=range]::-webkit-slider-thumb {
+  width: 24px !important; height: 24px !important; margin-top: -8px !important;
+  background: #fff !important; border: 3px solid var(--u-accent) !important;
+  box-shadow: 0 0 0 1px var(--u-accent), 0 0 8px rgba(46, 230, 197, .45) !important;
+}
+.gw-sim-panel select, .gw-sim-panel input[type=text], .gw-sim-panel textarea {
+  background: var(--u-ctrl) !important; color: var(--u-text) !important; border-color: var(--u-border-hi) !important;
+}

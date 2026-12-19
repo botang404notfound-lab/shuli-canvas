@@ -1,0 +1,24 @@
+.fe-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 8px;
+}
+.fe-hand-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--menu-tile);
+}
+.fe-hand-entry .gw-btn { min-height: 36px; }
+.fe-hand-detail { color: var(--ink-2); font-size: 13px; }
+.hw-result-actions { display: flex; justify-content: flex-end; }
+.hw-canvas { max-width: 100%; }
+.ifp .if-foot { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .ifp .if-top { flex-direction: column; }
+  .ifp .if-cv { max-width: 100%; height: auto !important; }
+}
