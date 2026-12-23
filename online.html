@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打开在线预览 · 数理无限画布</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.7 system-ui}
+body{min-height:100vh;display:grid;place-items:center;margin:0}
+main{max-width:30em;margin:2rem}
+h1{font-size:1.4rem}
+a{color:LinkText}
+</style>
+<main>
+<h1>数理无限画布</h1>
+<p id="state" role="status">正在切换到在线预览，已保存的本地板书会保留。</p>
+<a href="https://slwxhb.com/#workbench">到官网免费注册，使用数学、物理图形</a>
+</main>
+<script>
+(async () => {
+  const go = () => location.replace('./?v=20261223-2105');
+  if (!('serviceWorker' in navigator)) return go();
+  const sw = navigator.serviceWorker;
+  const fail = () => {
+    document.querySelector('#state').textContent = '未能切换到在线预览。请联网后刷新本页重试，无需清除浏览器数据。';
+  };
+  const timer = setTimeout(fail, 15000);
+  function verify() {
+    if (!sw.controller) return;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => {
+      if (event.data !== 'online-only') return;
+      clearTimeout(timer);
+      sw.removeEventListener('controllerchange', verify);
+      go();
+    };
+    sw.controller.postMessage('shuli-public-mode', [channel.port2]);
+  }
+  sw.addEventListener('controllerchange', verify);
+  try {
+    const reg = await sw.register('./sw.js', {updateViaCache:'none'});
+    verify();
+    if (!reg.installing && !reg.waiting) await reg.update();
+  } catch { fail(); }
+})();
+</script>
+</html>
