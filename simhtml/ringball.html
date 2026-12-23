@@ -1,21 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>光滑圆环 · 小球</title>
-<link rel="stylesheet" href="../vendor/katex/katex.min.css">
-<link rel="stylesheet" href="sim.css">
-</head>
-<body>
-<div id="app">
-  <div id="stage"><canvas id="cv"></canvas><div id="hud"></div></div>
-  <aside id="panel"><div id="ctl"></div><div id="note"></div></aside>
-</div>
-<script>window.GW=window.GW||{live:{}};</script>
-<script src="../core/physshapes.js"></script>
-<script src="../vendor/katex/katex.min.js"></script>
-<script src="sim.js"></script>
-<script>Sim.boot({key:"anim_ring_ball",title:"光滑圆环 · 小球",sub:"小球在竖直光滑圆环内滑动，能量守恒，越接近底部越快",params:["ringTheta0","ringK","ringLen","ringPeriod"],integrate:!0,note:"初始角度决定它能否越过最高点；轨迹拖着残影看得更清楚。",formula:String.raw`\tfrac12mv^2+mgR(1-\cos\theta)=\text{const}`,hud:(t,e)=>"t = "+e.toFixed(2)+" s",speed:.7});</script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数理无限画布 · 官网使用</title>
+<style>:root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;font:16px/1.7 system-ui;text-align:center}main{margin:1.25rem;max-width:32em}small{opacity:.76}h1{font-size:clamp(19px,5vw,27px);margin:.45em 0}a{display:inline-block;text-decoration:none;color:white;background:#106a61;border-radius:10px;padding:.55em 1.5em}</style>
+<main><small>数理无限画布 · 光滑圆环 · 小球</small><h1>请访问官网继续使用</h1><p>原免费数学、物理图元及仿真登录后可免费使用。</p>
+<a href="https://slwxhb.com/#workbench" target="_blank" rel="noopener noreferrer">前往官网</a></main></html>

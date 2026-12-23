@@ -1,21 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>合力与分力</title>
-<link rel="stylesheet" href="../vendor/katex/katex.min.css">
-<link rel="stylesheet" href="sim.css">
-</head>
-<body>
-<div id="app">
-  <div id="stage"><canvas id="cv"></canvas><div id="hud"></div></div>
-  <aside id="panel"><div id="ctl"></div><div id="note"></div></aside>
-</div>
-<script>window.GW=window.GW||{live:{}};</script>
-<script src="../core/physshapes.js"></script>
-<script src="../vendor/katex/katex.min.js"></script>
-<script src="sim.js"></script>
-<script>Sim.boot({key:"anim_force_compose",title:"合力与分力",sub:"直接拖动箭头端点：合力随两个分力实时变化",params:["fcF1","fcA1","fcF2","fcA2","fcM1","fcM2"],static:!0,note:"拖拽模式：0 自由、1 只改方向（大小锁定）、2 只改大小（方向锁定）。",formula:String.raw`F=\sqrt{F_1^2+F_2^2+2F_1F_2\cos\theta}`,hud:(t,n)=>"t = "+n.toFixed(2)+" s",speed:.6}),function(){var t=null;function hit(t,n){var a=n._fcHandles;if(!a)return 0;if(Math.hypot(t.x-a.P1.x,t.y-a.P1.y)<26)return 1;if(Math.hypot(t.x-a.P2.x,t.y-a.P2.y)<26)return 2;return 0}Sim.on("pointerdown",function(n,a){var i=hit(n,a);if(!i)return!1;return t=i,!0}),Sim.on("pointermove",function(n,a){if(!t)return;var i=a._fcHandles;if(!i)return;var o=a._fcScale||100,r=n.x-i.O.x,f=i.O.y-n.y,e=t===1?a.fcM1||0:a.fcM2||0,c=t===1?"fcF1":"fcF2",h=t===1?"fcA1":"fcA2",u=(a[h]||0)*Math.PI/180,s,M;e===1?(s=a[c],M=Math.atan2(f,r)):e===2?(s=Math.max(.2,Math.min(2,(r*Math.cos(u)+f*Math.sin(u))/o)),M=u):(s=Math.max(.2,Math.min(2,Math.hypot(r,f)/o)),M=Math.atan2(f,r)),a[c]=Math.round(s*100)/100,a[h]=Math.round(M*180/Math.PI),window.__sim&&window.__sim.set&&(window.__sim.set(c,a[c]),window.__sim.set(h,a[h]))}),Sim.on("pointerup",function(){t=null})}();</script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数理无限画布 · 官网使用</title>
+<style>:root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;font:16px/1.7 system-ui;text-align:center}main{margin:1.25rem;max-width:32em}small{opacity:.76}h1{font-size:clamp(19px,5vw,27px);margin:.45em 0}a{display:inline-block;text-decoration:none;color:white;background:#106a61;border-radius:10px;padding:.55em 1.5em}</style>
+<main><small>数理无限画布 · 合力与分力</small><h1>请访问官网继续使用</h1><p>原免费数学、物理图元及仿真登录后可免费使用。</p>
+<a href="https://slwxhb.com/#workbench" target="_blank" rel="noopener noreferrer">前往官网</a></main></html>

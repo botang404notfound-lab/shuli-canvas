@@ -1,32 +1,5 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>平抛描点实验 · 3D</title>
-<link rel="stylesheet" href="sim-3d-unified.css">
-<link rel="stylesheet" href="teaching-scene.css">
-</head>
-<body data-scene="wmHorizontal">
-<div class="topbar"><div class="brand"><h1>平抛描点实验</h1><span class="tag">第 5 章 · 平抛实验与分运动</span></div></div>
-<canvas id="gl" aria-hidden="true"></canvas>
-<aside id="panel" class="panel" aria-label="仿真参数"></aside>
-<script src="three-r128.min.js"></script>
-<script src="../core/teaching-scene.js"></script>
-<script src="../core/typo.js"></script>
-<script src="../core/teaching-wm-horizontal.js"></script>
-<script src="sim-3d-unified.js"></script>
-<script src="teaching-scene-3d.js"></script>
-<style>
-#samples { max-height: 15rem; overflow: auto; font-variant-numeric: tabular-nums }
-#samples[hidden] { display: none }
-#samples table { width: 100%; text-align: right; border-spacing: 0; font-size: 14px }
-#samples :is(th,td) { padding: 4px; white-space: nowrap }
-#samples th { position: sticky; top: 0; background: #080808 }
-.gw-sim-light #samples th { background: white }
-#samples [aria-current] { font-weight: bold; background: rgba(229,161,46,.22) }
-</style>
-<script>(()=>{const e=GWTeachingScenes.wmHorizontal,t=e.readout,o=document.querySelector("#panel"),n=document.createElement("section");let r,a;n.id="samples",n.className="u-group",n.tabIndex=0,n.setAttribute("aria-label","等时模拟数据"),e.readout=(c,i)=>{if(n.isConnected||o.append(n),n.hidden=c.mode!==2,!n.hidden){const t=e.solve(c,i),o=[c.speed,c.height,c.dt].join(",");if(o!==r){r=o;const e=document.createElement("table");e.createCaption().textContent="等时模拟数据";const i=e.createTHead().insertRow();for(const t of["t / s","x / m","y / m"]){const e=document.createElement("th");e.scope="col",e.textContent=t,i.append(e)}a=e.createTBody(),t.points.forEach(({x:e,y:o},n)=>{const r=a.insertRow();for(const a of[(n*c.dt).toFixed(2),e.toFixed(3),(t.h-o).toFixed(3)])r.insertCell().textContent=a}),n.replaceChildren(e)}const s=Math.min(a.rows.length-1,Math.floor(t.u/c.dt+1e-9));a.rows[s].hasAttribute("aria-current")||(a.querySelector("[aria-current]")?.removeAttribute("aria-current"),a.rows[s].setAttribute("aria-current","true"))}return t(c,i)}})();</script>
-<script src="teaching-scene-page.js"></script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数理无限画布 · 官网使用</title>
+<style>:root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;font:16px/1.7 system-ui;text-align:center}main{margin:1.25rem;max-width:32em}small{opacity:.76}h1{font-size:clamp(19px,5vw,27px);margin:.45em 0}a{display:inline-block;text-decoration:none;color:white;background:#106a61;border-radius:10px;padding:.55em 1.5em}</style>
+<main><small>数理无限画布 · 平抛描点实验 · 3D</small><h1>请访问官网继续使用</h1><p>原免费数学、物理图元及仿真登录后可免费使用。</p>
+<a href="https://slwxhb.com/#workbench" target="_blank" rel="noopener noreferrer">前往官网</a></main></html>
