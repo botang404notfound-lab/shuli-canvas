@@ -1,1 +1,1 @@
-GW.registerSim({...{"id":"phy-two-cable-balance","group":"力学","name":"双缆静力平衡","category":"physics","desc":"拖动双缆固定点，调重物重量，观察拉力分配和无法平衡的情形。"},create({root}){root.append("请访问官网继续使用",GW.publicSubjects.link());return {destroy(){root.replaceChildren()}}}});
+GW.registerSim({...{"id":"phy-two-cable-balance","group":"力学","name":"双缆静力平衡","category":"physics","desc":"拖动双缆固定点，调重物重量，观察拉力分配和无法平衡的情形。"},create({root}){root.append("仅供静态预览，官网免费注册即用",GW.publicSubjects.link());return {destroy(){root.replaceChildren()}}}});

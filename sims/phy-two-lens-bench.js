@@ -1,1 +1,1 @@
-GW.registerSim({...{"id":"phy-two-lens-bench","group":"光学","name":"双薄透镜实验台","category":"physics","desc":"组合两片凸或凹透镜，调物距、焦距与镜间距，比较中间像和最终像。"},create({root}){root.append("请访问官网继续使用",GW.publicSubjects.link());return {destroy(){root.replaceChildren()}}}});
+GW.registerSim({...{"id":"phy-two-lens-bench","group":"光学","name":"双薄透镜实验台","category":"physics","desc":"组合两片凸或凹透镜，调物距、焦距与镜间距，比较中间像和最终像。"},create({root}){root.append("仅供静态预览，官网免费注册即用",GW.publicSubjects.link());return {destroy(){root.replaceChildren()}}}});
