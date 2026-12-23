@@ -8,25 +8,37 @@
     const row = G.materialCatalog.get(id);
     return row && row.kind !== 'custom' && ['数学','物理'].includes(row.subject);
   }
+  const free=new Set(["aw-spring-pq", "aw-ringball", "aw-incline-3d", "aw-bounce2", "aw-utrack-3d", "aw-ring3ball-3d", "aw-hall-thruster-3d", "aw-conveyor-collide-3d", "aw-cyclotron-boundary-3d", "aw-rod-split-3d", "aw-sphere-bounce-3d", "aw-two-nail-3d", "aw-tokamak-3d", "aw-wind-turbine-3d", "aw-solar-farm-3d", "aw-emf-3d", "aw-sun-east-3d", "aw-magnetic-lab", "aw-conic-section", "aw-efield-projectile", "aw-arc-groove", "aw-ring-halfpipe-spring-3d", "aw-frog-fly-3d", "aw-coil-flux-3d", "aw-cylinder-flux-3d", "aw-earth-field-3d", "aw-bar-magnet-3d", "aw-ampere-loop-3d", "aw-ring-current-3d", "aw-horseshoe-magnet-3d", "aw-straight-wire-3d", "aw-helmholtz-coil-3d", "aw-solenoid-3d", "aw-water-jet-3d", "aw-spring-vt-3d", "aw-arc-collide-3d", "aw-momentum-track-3d", "aw-parallel-wires-3d"]);
+  const label=id=>free.has(id)?'注册即用':'需购买';
+  function work(id) {
+    const w=G.authorWorks.get(id);
+    if(w) show({name:w.title,subject:w.group},!free.has(id));
+  }
   function link() {
     return G.h('a', {href:url, target:'_blank', rel:'noopener noreferrer',
-      style:{display:'inline-block',borderRadius:'10px',padding:'10px 20px',background:'#106a61',color:'white',textDecoration:'none'}},'前往官网');
+      style:{display:'inline-block',borderRadius:'10px',padding:'10px 20px',background:'#106a61',color:'white',textDecoration:'none'}},'官网注册 / 登录');
   }
   function check(id) {
     if (!blocked(id)) return true;
+    return show(G.materialCatalog.get(id),false);
+  }
+  function show(row,paid) {
     if (document.getElementById('subject-continue')) return false;
-    const h=G.h, row=G.materialCatalog.get(id);
+    const h=G.h;
     const panel=document.querySelector('.shape-panel') || document.fullscreenElement || document.body;
     const d=h('dialog',{id:'subject-continue','aria-labelledby':'subject-continue-title',
         style:{colorScheme:'light dark',background:'Canvas',color:'CanvasText',border:'1px solid #8898a455',borderRadius:'17px',padding:'24px',width:'min(370px,78vw)',boxShadow:'0 16px 64px #0b213c42',lineHeight:'1.6'},
         onkeydown:e=>e.stopPropagation(),onclose:()=>d.remove()},
       h('div',{style:{fontSize:'14px',opacity:'.8'}},row.subject+' · '+row.name),
-      h('h1',{id:'subject-continue-title',style:{fontSize:'21px',margin:'9px 0'}},'请访问官网继续使用'),
-      h('p',{style:{fontSize:'15px',margin:'0 0 20px'}},'这项素材登录后可免费使用。请在官网画布中搜索「'+row.name+'」。'),
-      h('div',{style:{display:'flex',gap:'12px',alignItems:'center',justifyContent:'flex-end'}},
+      h('h1',{id:'subject-continue-title',style:{fontSize:'21px',margin:'9px 0'}},paid?'这件作品需购买':'官网注册即用'),
+      h('p',{style:{fontSize:'15px',margin:'0 0 20px'}},(paid?'已购买请直接登录，未购买可前往积分商城。':'免费使用，无需积分。已有账号可直接登录。')+'在官网画布中搜索「'+row.name+'」。'),
+      h('div',{style:{marginBottom:'18px'}},
+        h('a',{href:'https://slwxhb.com/help.html#invite',target:'_blank',rel:'noopener noreferrer',style:{color:'LinkText'}},'如何获取邀请码'),
+        ...(paid?[h('a',{href:'https://slwxhb.com/#vip',target:'_blank',rel:'noopener noreferrer',style:{marginLeft:'16px',color:'LinkText'}},'前往积分商城')]:[])),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:'12px',alignItems:'center',justifyContent:'flex-end'}},
         h('button',{type:'button',class:'gw-btn',onclick:()=>d.close()},'返回画布'),link()));
     panel.append(d);d.showModal();return false;
   }
   function uid(type,data) { return G.materialCatalog.resolve({type,data})?.id; }
-  G.publicSubjects={blocked, check, uid, link};
+  G.publicSubjects={blocked, check, uid, link, label, work};
 })();
